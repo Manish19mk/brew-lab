@@ -1,0 +1,2114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title data-business-title>Brew Lab — Coffee, Engineered</title>
+<meta name="description" data-business-meta-description content="Brew Lab is a specialty coffee laboratory in Brooklyn. Small-lot roasting, precision extraction, and experiments you can drink." />
+<meta name="theme-color" content="#0a0705" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Brew Lab — Coffee, Engineered" data-business-og-title />
+<meta property="og:description" content="Specialty coffee, small-lot roasting, and precision extraction." data-business-og-description />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%230a0705'/%3E%3Cpath d='M26 16h12M28 16v12L17 48a5 5 0 0 0 4.5 7h21a5 5 0 0 0 4.5-7L36 28V16M21 42h22' fill='none' stroke='%23d9a066' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@300;400;500;600&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+<script>document.documentElement.classList.add('is-loading');</script>
+<style>
+  :root{
+    --bg:#0a0705;
+    --bg-2:#110b07;
+    --cream:#f3e7d6;
+    --cream-dim:#c7b6a3;
+    --muted:#8d7b69;
+    --line:rgba(243,231,214,.15);
+    --line-soft:rgba(243,231,214,.08);
+    --accent:#d9a066;
+    --accent-2:#ecc79c;
+    --ink:#171009;
+    --serif:'Instrument Serif', 'Iowan Old Style', 'Times New Roman', serif;
+    --sans:'Inter Tight', 'Helvetica Neue', Arial, sans-serif;
+    --mono:'JetBrains Mono', ui-monospace, 'Courier New', monospace;
+    --ease:cubic-bezier(.16,1,.3,1);
+    --pad:48px;
+  }
+
+  *,*::before,*::after{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--cream);
+    font-family:var(--sans);
+    font-weight:400;
+    font-size:16px;
+    line-height:1.5;
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+  }
+  html.is-loading body{overflow:hidden}
+  a{color:inherit;text-decoration:none}
+  button,input{font:inherit;color:inherit}
+  button{background:none;border:0;padding:0}
+  img,svg{display:block}
+  ::selection{background:var(--accent);color:var(--ink)}
+  :focus-visible{outline:1px solid var(--accent);outline-offset:5px}
+  .skip-link{
+    position:fixed;top:14px;left:14px;z-index:200;
+    padding:13px 20px;border-radius:999px;background:var(--cream);color:var(--ink);
+    font-family:var(--mono);font-size:9px;letter-spacing:.16em;text-transform:uppercase;
+    transform:translateY(-180%);transition:transform .3s var(--ease);
+  }
+  .skip-link:focus,.skip-link:focus-visible{transform:none}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+  main{position:relative}
+
+  /* ————— Canvas & atmosphere ————— */
+  #webgl{
+    position:fixed;inset:0;width:100%;height:100%;z-index:0;
+    display:block;opacity:0;transition:opacity 2s var(--ease);
+    background:radial-gradient(circle at 68% 38%, #1d120a 0%, #0a0705 55%, #060403 100%);
+  }
+  body.webgl-ready #webgl,body:not(.webgl-ready) #webgl{opacity:1}
+  .vignette{
+    position:fixed;inset:0;z-index:1;pointer-events:none;
+    background:
+      radial-gradient(ellipse 90% 75% at 50% 45%, transparent 40%, rgba(5,3,2,.55) 100%),
+      linear-gradient(to bottom, rgba(6,4,3,.55), transparent 16%, transparent 86%, rgba(6,4,3,.6));
+  }
+  .grain{
+    position:fixed;inset:-60%;z-index:90;pointer-events:none;opacity:.05;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E");
+    background-size:260px 260px;
+    animation:grain 7s steps(6) infinite;
+  }
+  @keyframes grain{
+    0%,100%{transform:translate3d(0,0,0)}
+    16%{transform:translate3d(-2%,1%,0)}
+    33%{transform:translate3d(1%,-2%,0)}
+    50%{transform:translate3d(-1%,2%,0)}
+    66%{transform:translate3d(2%,1%,0)}
+    83%{transform:translate3d(-1%,-1%,0)}
+  }
+
+  /* ————— Typography helpers ————— */
+  .label{
+    font-family:var(--mono);font-size:10px;font-weight:400;
+    letter-spacing:.24em;text-transform:uppercase;color:var(--muted);
+    display:flex;align-items:center;gap:10px;margin:0;line-height:1.4;
+  }
+  .label b{color:var(--accent);font-weight:400}
+  .label .dot{
+    width:5px;height:5px;border-radius:50%;background:var(--accent);
+    box-shadow:0 0 12px var(--accent);animation:pulse 2.4s ease-in-out infinite;
+  }
+  @keyframes pulse{0%,100%{opacity:.4;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
+  .display{
+    font-family:var(--serif);font-weight:400;letter-spacing:-.025em;
+    line-height:.98;margin:0;
+  }
+  .display em{font-style:italic;color:var(--accent-2)}
+  .text-link{
+    display:inline-flex;align-items:center;gap:10px;
+    font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--cream);position:relative;padding-bottom:6px;width:max-content;
+  }
+  .text-link::after{
+    content:"";position:absolute;left:0;bottom:0;width:100%;height:1px;
+    background:var(--accent);transform:scaleX(1);transform-origin:right;
+    transition:transform .5s var(--ease);
+  }
+  .text-link:hover::after{transform:scaleX(0);transform-origin:left}
+  .text-link svg{transition:transform .4s var(--ease)}
+  .text-link:hover svg{transform:translate(2px,-2px)}
+  .text-link.dark{color:var(--ink)}
+  .text-link.dark::after{background:var(--ink)}
+
+  /* ————— Buttons ————— */
+  .btn{
+    position:relative;display:inline-flex;align-items:center;justify-content:center;gap:12px;
+    border-radius:999px;padding:15px 24px;white-space:nowrap;
+    font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;
+    transition:background .45s var(--ease),color .45s var(--ease),border-color .45s var(--ease),transform .45s var(--ease);
+    will-change:transform;
+  }
+  .btn svg{width:14px;height:14px;transition:transform .45s var(--ease)}
+  .btn:hover svg{transform:translate(2px,-2px)}
+  .btn-solid{background:var(--cream);color:var(--ink)}
+  .btn-solid:hover{background:var(--accent-2)}
+  .btn-ghost{border:1px solid var(--line);color:var(--cream)}
+  .btn-ghost:hover{background:rgba(243,231,214,.06);border-color:rgba(243,231,214,.4)}
+  .btn-dark{background:var(--ink);color:var(--cream);padding:16px 26px}
+  .btn-dark:hover{background:#8a4a22}
+
+  /* ————— Header ————— */
+  .site-header{
+    position:fixed;top:0;left:0;right:0;z-index:50;
+    display:flex;align-items:center;justify-content:space-between;gap:24px;
+    padding:24px var(--pad);
+    transition:padding .6s var(--ease),background .6s var(--ease),border-color .6s var(--ease),backdrop-filter .6s var(--ease);
+    border-bottom:1px solid transparent;
+  }
+  .site-header.scrolled{
+    padding:14px var(--pad);
+    background:rgba(10,7,5,.62);
+    -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+    border-bottom-color:var(--line-soft);
+  }
+  .brand{display:flex;align-items:center;gap:12px;flex-shrink:0}
+  .brand-mark{
+    width:38px;height:38px;border:1px solid var(--line);border-radius:50%;
+    display:grid;place-items:center;color:var(--accent);
+    transition:transform .7s var(--ease),border-color .4s;
+  }
+  .brand:hover .brand-mark{transform:rotate(-12deg);border-color:var(--accent)}
+  .brand-mark svg{width:17px;height:17px}
+  .brand-text{display:flex;flex-direction:column;gap:5px}
+  .brand-name{font-family:var(--serif);font-size:20px;line-height:1;letter-spacing:.01em}
+  .brand-sub{font-family:var(--mono);font-size:7.5px;letter-spacing:.24em;color:var(--muted);text-transform:uppercase}
+  .nav{display:flex;align-items:center;gap:34px}
+  .nav a{
+    position:relative;padding:6px 0;
+    font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;
+    color:var(--cream-dim);transition:color .35s;
+  }
+  .nav a::after{
+    content:"";position:absolute;left:0;bottom:0;width:100%;height:1px;background:var(--accent);
+    transform:scaleX(0);transform-origin:right;transition:transform .5s var(--ease);
+  }
+  .nav a:hover{color:var(--cream)}
+  .nav a:hover::after{transform:scaleX(1);transform-origin:left}
+  .header-cta{padding:12px 18px;font-size:9px}
+  .mobile-menu-toggle{display:none;align-items:center;justify-content:center;gap:9px;min-height:42px;padding:0 14px;border:1px solid var(--line);border-radius:999px;color:var(--cream);font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase}
+  .mobile-menu-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+  .header-cta svg{width:12px;height:12px}
+  .site-header.on-light{background:rgba(243,231,214,.82);border-bottom-color:rgba(23,16,9,.16);color:var(--ink)}
+  .site-header.on-light .brand-name{color:var(--ink)}
+  .site-header.on-light .brand-sub,.site-header.on-light .nav a{color:rgba(23,16,9,.62)}
+  .site-header.on-light .nav a:hover{color:var(--ink)}
+  .site-header.on-light .nav a::after{background:#8a4a22}
+  .site-header.on-light .brand-mark{border-color:rgba(23,16,9,.22);color:#8a4a22}
+  .site-header.on-light .header-cta{background:var(--ink);color:var(--cream)}
+  .site-header.on-light .header-cta:hover{background:#8a4a22}
+  .site-header.on-light .mobile-menu-toggle{color:var(--ink);border-color:rgba(23,16,9,.25)}
+  .site-header.on-light .nav.is-open{background:rgba(17,11,7,.97);border-color:var(--line)}
+  .site-header.on-light .nav.is-open a{color:var(--cream-dim)}
+
+  /* ————— Preloader ————— */
+  #preloader{
+    position:fixed;inset:0;z-index:200;background:#0a0705;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    clip-path:inset(0 0 0 0);transition:clip-path 1.15s cubic-bezier(.76,0,.24,1);
+  }
+  #preloader.done{clip-path:inset(0 0 100% 0);pointer-events:none}
+  .pre-inner{display:flex;flex-direction:column;align-items:center;animation:fadeUp 1.2s var(--ease) both}
+  .pre-brand{font-family:var(--serif);font-size:clamp(46px,8vw,88px);line-height:.9;letter-spacing:-.02em}
+  .pre-brand em{font-style:italic;color:var(--accent)}
+  .pre-sub{font-family:var(--mono);font-size:8px;letter-spacing:.36em;color:var(--muted);margin-top:16px;text-transform:uppercase}
+  .pre-bar{width:min(260px,58vw);height:1px;background:var(--line);margin-top:42px;position:relative;overflow:hidden}
+  .pre-bar span{position:absolute;inset:0;background:var(--accent);transform:scaleX(0);transform-origin:left;transition:transform .2s linear}
+  .pre-count{font-family:var(--mono);font-size:9px;letter-spacing:.22em;color:var(--muted);margin-top:14px}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+  /* ————— Hero ————— */
+  .hero{
+    position:relative;z-index:2;min-height:100svh;
+    display:flex;flex-direction:column;justify-content:center;
+    padding:132px var(--pad) 40px;overflow:hidden;
+  }
+  .hero::before{
+    content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+    background:
+      linear-gradient(90deg, rgba(8,5,4,.9) 0%, rgba(8,5,4,.62) 34%, rgba(8,5,4,.16) 62%, transparent 82%),
+      linear-gradient(to bottom, rgba(8,5,4,.35), transparent 30%, transparent 80%, rgba(8,5,4,.5));
+  }
+  .hero-content{position:relative;z-index:2;max-width:760px}
+  .hero-eyebrow{margin-bottom:34px}
+  .hero-title{
+    font-family:var(--serif);font-weight:400;
+    font-size:clamp(84px,14.4vw,224px);
+    line-height:.78;letter-spacing:-.035em;margin:0 0 0 -.045em;
+  }
+  .hero-title .line{display:block;overflow:hidden;padding-bottom:.055em;margin-bottom:-.035em}
+  .hero-title .line>span{display:block;transform:translateY(118%);transition:transform 1.5s var(--ease)}
+  body.loaded .hero-title .line>span{transform:translateY(0)}
+  .hero-title .line-2>span{transition-delay:.1s}
+  .hero-title em{font-style:italic}
+  .hero-title .dot{color:var(--accent);font-style:normal}
+  .hero-sub{
+    margin-top:44px;display:grid;gap:30px;max-width:410px;
+    opacity:0;transform:translateY(20px);transition:opacity 1s var(--ease) .45s,transform 1s var(--ease) .45s;
+  }
+  body.loaded .hero-sub{opacity:1;transform:none}
+  .hero-sub p{color:var(--cream-dim);font-size:15px;line-height:1.7;margin:0}
+  .hero-sub p em{font-family:var(--serif);font-style:italic;color:var(--cream);font-size:1.15em}
+  .hero-actions{display:flex;align-items:center;gap:26px;flex-wrap:wrap}
+  .hero-foot{
+    position:relative;z-index:3;margin-top:auto;padding-top:56px;
+    display:flex;align-items:flex-end;justify-content:space-between;gap:24px;
+    opacity:0;transition:opacity 1.2s var(--ease) .85s;
+    font-family:var(--mono);font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);
+  }
+  body.loaded .hero-foot{opacity:1}
+  .scroll-cue{display:flex;align-items:center;gap:12px;color:var(--cream-dim)}
+  .scroll-cue .line{width:44px;height:1px;background:var(--line);position:relative;overflow:hidden}
+  .scroll-cue .line::after{
+    content:"";position:absolute;inset:0;background:var(--accent);
+    animation:scrollLine 2.4s cubic-bezier(.7,0,.3,1) infinite;
+  }
+  @keyframes scrollLine{0%{transform:translateX(-100%)}55%,100%{transform:translateX(100%)}}
+  .hero-coords{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap}
+  .hero-est{text-align:right;color:var(--cream-dim)}
+
+  .hud{
+    position:absolute;right:var(--pad);bottom:86px;z-index:3;width:262px;
+    border:1px solid var(--line);border-radius:14px;
+    background:rgba(12,8,5,.42);
+    -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+    padding:15px 16px 13px;
+    opacity:0;transform:translateY(16px);
+    transition:opacity 1.1s var(--ease) 1s,transform 1.1s var(--ease) 1s;
+  }
+  body.loaded .hud{opacity:1;transform:none}
+  .hud-head{
+    display:flex;align-items:center;gap:8px;
+    font-family:var(--mono);font-size:8px;letter-spacing:.2em;text-transform:uppercase;color:var(--cream-dim);
+    padding-bottom:11px;border-bottom:1px solid var(--line-soft);
+  }
+  .hud-id{margin-left:auto;color:var(--accent)}
+  .hud-dot{width:5px;height:5px;border-radius:50%;background:#8ecf9a;box-shadow:0 0 8px #8ecf9a;animation:pulse 2s infinite}
+  .hud-row{
+    display:flex;justify-content:space-between;gap:14px;
+    font-family:var(--mono);font-size:9px;letter-spacing:.08em;padding:7px 0;
+    border-bottom:1px solid rgba(243,231,214,.045);
+  }
+  .hud-row span{color:var(--muted);text-transform:uppercase;font-size:8px;letter-spacing:.16em}
+  .hud-row b{font-weight:400;color:var(--cream)}
+  .hud-foot{display:flex;align-items:flex-end;justify-content:space-between;margin-top:12px}
+  .hud-foot span{font-family:var(--mono);font-size:7.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+  .eq{display:flex;align-items:flex-end;gap:2px;height:14px}
+  .eq i{width:2px;background:var(--accent);height:30%;animation:eq 1.3s ease-in-out infinite}
+  .eq i:nth-child(2){animation-delay:.15s;height:70%}
+  .eq i:nth-child(3){animation-delay:.3s;height:45%}
+  .eq i:nth-child(4){animation-delay:.45s;height:90%}
+  .eq i:nth-child(5){animation-delay:.6s;height:55%}
+  .eq i:nth-child(6){animation-delay:.75s;height:80%}
+  .eq i:nth-child(7){animation-delay:.9s;height:35%}
+  @keyframes eq{0%,100%{transform:scaleY(.5)}50%{transform:scaleY(1)}}
+
+  /* ————— Marquee band ————— */
+  .band{
+    position:relative;z-index:3;overflow:hidden;
+    background:var(--cream);color:var(--ink);
+    border-top:1px solid #000;border-bottom:1px solid #000;
+    padding:20px 0;
+  }
+  .band-track{
+    display:flex;width:max-content;will-change:transform;
+    animation:marquee 46s linear infinite;
+  }
+  .band:hover .band-track{animation-play-state:paused}
+  .band-group{
+    display:flex;align-items:center;white-space:nowrap;
+    font-family:var(--serif);font-style:italic;font-size:clamp(22px,2.5vw,34px);
+    letter-spacing:-.01em;
+  }
+  .band-group .sep{
+    display:inline-flex;margin:0 26px;color:#8a4a22;font-style:normal;font-size:.72em;
+    transform:translateY(-.05em);
+  }
+  @keyframes marquee{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
+
+  /* ————— Sections ————— */
+  section[id]{scroll-margin-top:86px}
+  .section{position:relative;z-index:2;padding:150px var(--pad)}
+  .section-head{
+    display:flex;align-items:center;justify-content:space-between;gap:24px;
+    padding-top:18px;border-top:1px solid var(--line);margin-bottom:88px;
+  }
+  .section-head .right{color:rgba(141,123,105,.85)}
+
+  /* Story */
+  .story{
+    background:linear-gradient(90deg, rgba(8,5,4,0) 0%, rgba(8,5,4,.35) 38%, rgba(8,5,4,.78) 100%);
+  }
+  .story-grid{display:grid;grid-template-columns:.78fr 1.7fr;gap:72px;align-items:start}
+  .story-side{position:sticky;top:130px;display:flex;flex-direction:column;justify-content:space-between;min-height:240px;gap:60px}
+  .side-note{
+    font-family:var(--serif);font-size:21px;line-height:1.3;color:var(--cream-dim);margin:0;max-width:210px;
+  }
+  .side-note em{color:var(--accent-2);font-style:italic}
+  .side-mark{color:rgba(217,160,102,.35);width:52px;height:52px}
+  .side-mark svg{width:100%;height:100%}
+  .story-main{max-width:900px}
+  .story-title{font-size:clamp(46px,5.7vw,92px);margin-bottom:48px;overflow-wrap:break-word}
+  .story-copy{display:grid;grid-template-columns:1fr 1fr;gap:40px;max-width:720px}
+  .story-copy p{color:var(--cream-dim);font-size:14.5px;line-height:1.75;margin:0}
+  .story-copy p::first-letter{font-family:var(--serif);font-size:3.1em;float:left;line-height:.72;padding:.06em .12em 0 0;color:var(--accent-2)}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;margin-top:72px;border-top:1px solid var(--line);padding-top:30px}
+  .stat-num{font-family:var(--serif);font-size:clamp(38px,3.6vw,58px);line-height:.85;letter-spacing:-.02em;color:var(--cream)}
+  .stat-num sup{font-size:.36em;color:var(--accent);vertical-align:super;margin-left:2px;letter-spacing:0}
+  .stat-lab{font-family:var(--mono);font-size:8.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-top:14px;line-height:1.6}
+
+  /* Menu */
+  .menu{
+    background:linear-gradient(90deg, rgba(8,5,4,.6) 0%, rgba(8,5,4,.34) 56%, rgba(8,5,4,.1) 100%);
+  }
+  .menu-head{display:flex;flex-direction:column;align-items:flex-start;gap:34px;margin-bottom:64px}
+  .menu-title{font-size:clamp(58px,8.6vw,132px)}
+  .menu-intro{max-width:430px;margin:0;color:var(--cream-dim);font-size:13.5px;line-height:1.7;text-align:left}
+  .menu-intro strong{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);margin-bottom:12px;font-weight:400}
+  .menu-list{border-top:1px solid var(--line)}
+  .menu-row{
+    display:grid;grid-template-columns:64px 1.35fr 1fr 84px 44px;align-items:center;gap:22px;
+    position:relative;padding:27px 6px;border-bottom:1px solid var(--line);
+    transition:padding .55s var(--ease),background .55s var(--ease);
+    isolation:isolate;
+  }
+  .menu-row::before{
+    content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+    background:linear-gradient(90deg, color-mix(in srgb, var(--row-accent) 13%, transparent), transparent 72%);
+    opacity:0;transition:opacity .55s var(--ease);
+  }
+  .menu-row:hover{padding-left:22px;padding-right:18px}
+  .menu-row:hover::before{opacity:1}
+  .menu-idx{font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--muted);transition:color .4s}
+  .menu-row:hover .menu-idx{color:var(--row-accent)}
+  .menu-name{
+    font-family:var(--serif);font-size:clamp(27px,3vw,43px);line-height:1;letter-spacing:-.015em;
+    transition:color .45s var(--ease),transform .55s var(--ease);
+  }
+  .menu-row:hover .menu-name{color:var(--row-accent);transform:translateX(4px)}
+  .menu-notes{font-family:var(--mono);font-size:9px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);line-height:1.7}
+  .menu-price{font-family:var(--mono);font-size:13px;color:var(--cream-dim);text-align:right;letter-spacing:.04em}
+  .menu-arrow{
+    width:36px;height:36px;border:1px solid var(--line);border-radius:50%;
+    display:grid;place-items:center;color:var(--cream);
+    opacity:0;transform:translateX(-10px);justify-self:end;
+    transition:opacity .45s var(--ease),transform .45s var(--ease),border-color .45s,color .45s;
+  }
+  .menu-arrow svg{width:13px;height:13px}
+  .menu-row:hover .menu-arrow{opacity:1;transform:none;border-color:var(--row-accent);color:var(--row-accent)}
+  .menu-foot{
+    display:flex;align-items:center;justify-content:space-between;gap:30px;
+    margin-top:34px;padding-top:0;
+  }
+  .menu-foot p{margin:0;font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);line-height:1.8}
+
+  /* Method */
+  .method{background:rgba(8,5,4,.42)}
+  .method-head{display:grid;grid-template-columns:1.4fr .7fr;gap:56px;align-items:end;margin-bottom:64px}
+  .method-title{font-size:clamp(46px,6.2vw,100px)}
+  .method-intro{margin:0 0 10px;color:var(--cream-dim);font-size:13.5px;line-height:1.7;max-width:300px;justify-self:end;text-align:right}
+  .method-grid{
+    display:grid;grid-template-columns:repeat(3,1fr);
+    border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+  }
+  .method-card{
+    position:relative;overflow:hidden;display:flex;flex-direction:column;
+    padding:42px 34px 44px;min-height:360px;
+    border-right:1px solid var(--line);
+  }
+  .method-card:last-child{border-right:0}
+  .method-card::before{
+    content:"";position:absolute;inset:0 0 0 0;z-index:0;
+    background:radial-gradient(ellipse at 20% 110%, rgba(217,160,102,.17), transparent 62%);
+    opacity:0;transition:opacity .7s var(--ease);
+  }
+  .method-card:hover::before{opacity:1}
+  .method-card>*{position:relative;z-index:1}
+  .method-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:auto}
+  .method-num{font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:var(--accent)}
+  .method-icon{width:30px;height:30px;color:rgba(243,231,214,.35);transition:color .5s,transform .7s var(--ease)}
+  .method-card:hover .method-icon{color:var(--accent);transform:rotate(-8deg)}
+  .method-icon svg{width:100%;height:100%}
+  .method-card h3{font-family:var(--serif);font-weight:400;font-size:32px;margin:0 0 12px;letter-spacing:-.02em}
+  .method-card p{margin:0 0 30px;color:var(--cream-dim);font-size:13.5px;line-height:1.75;max-width:290px}
+  .method-meta{font-family:var(--mono);font-size:8px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:14px}
+  .quote{padding:118px 0 20px;text-align:center;position:relative}
+  .quote blockquote{
+    font-family:var(--serif);font-size:clamp(32px,4.3vw,64px);line-height:1.12;letter-spacing:-.02em;
+    margin:0 auto;max-width:850px;color:var(--cream);
+  }
+  .quote blockquote em{font-style:italic;color:var(--accent-2)}
+  .quote cite{
+    display:block;margin-top:28px;font-family:var(--mono);font-size:9px;letter-spacing:.22em;
+    text-transform:uppercase;color:var(--muted);font-style:normal;
+  }
+  .quote-mark{
+    position:absolute;top:66px;left:50%;transform:translateX(-50%);
+    font-family:var(--serif);font-size:130px;line-height:1;color:rgba(217,160,102,.2);
+  }
+
+  /* Visit */
+  .visit-wrap{position:relative;z-index:2;padding:0 16px 16px;background:var(--bg)}
+  .visit{
+    position:relative;overflow:hidden;border-radius:26px;
+    background:var(--cream);color:var(--ink);
+    padding:clamp(44px,6vw,92px) clamp(26px,5vw,78px) clamp(48px,5vw,72px);
+  }
+  .visit .section-head{border-top-color:rgba(23,16,9,.2);margin-bottom:64px}
+  .visit .label{color:rgba(23,16,9,.56)}
+  .visit .label b{color:#8a4a22}
+  .visit-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:80px;align-items:start}
+  .visit-title{font-size:clamp(50px,6.6vw,110px);color:var(--ink);margin-bottom:32px}
+  .visit-title em{color:#8a4a22}
+  .visit-main p{max-width:400px;color:rgba(23,16,9,.68);font-size:14px;line-height:1.75;margin:0 0 36px}
+  .visit-info{display:flex;flex-direction:column;gap:30px;padding-top:14px;position:relative;z-index:2}
+  .info-block .label{color:rgba(23,16,9,.45);margin-bottom:12px}
+  .info-block p{margin:0;font-size:14px;line-height:1.6;color:var(--ink)}
+  .info-block .text-link{margin-top:14px;font-size:9px}
+  .hours{width:100%;max-width:340px}
+  .hours-row{
+    display:flex;justify-content:space-between;gap:20px;padding:11px 0;
+    border-bottom:1px solid rgba(23,16,9,.14);
+    font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:rgba(23,16,9,.72);
+  }
+  .hours-row span:last-child{color:var(--ink)}
+  .info-note{
+    border-left:2px solid #8a4a22;padding-left:16px;max-width:320px;
+    font-family:var(--mono);font-size:8.5px;line-height:1.9;letter-spacing:.1em;text-transform:uppercase;color:rgba(23,16,9,.52);
+  }
+  /* Footer */
+  .site-footer{position:relative;z-index:2;padding:110px var(--pad) 28px;background:linear-gradient(to bottom, rgba(10,7,5,.25) 0%, rgba(10,7,5,.55) 45%, rgba(10,7,5,.8) 100%)}
+  .footer-top{display:grid;grid-template-columns:1.35fr 1fr;gap:80px;padding-bottom:70px;border-bottom:1px solid var(--line)}
+  .footer-lead .label{margin-bottom:28px}
+  .footer-lead h3{font-family:var(--serif);font-weight:400;font-size:clamp(32px,3.5vw,52px);line-height:1.06;letter-spacing:-.02em;margin:0 0 30px;max-width:480px}
+  .footer-lead h3 em{font-style:italic;color:var(--accent-2)}
+  .newsletter{display:flex;align-items:center;gap:12px;max-width:400px;border-bottom:1px solid var(--line);padding-bottom:9px;transition:border-color .4s}
+  .newsletter:focus-within{border-color:var(--accent)}
+  .newsletter input{
+    flex:1;min-width:0;background:none;border:0;outline:0;padding:8px 0;
+    font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--cream);
+  }
+  .newsletter input::placeholder{color:var(--muted);text-transform:uppercase;letter-spacing:.14em;font-size:9px}
+  .newsletter button{
+    width:38px;height:38px;flex-shrink:0;border:1px solid var(--line);border-radius:50%;
+    display:grid;place-items:center;color:var(--cream);cursor:pointer;
+    transition:background .4s,color .4s,border-color .4s,transform .4s var(--ease);
+  }
+  .newsletter button:hover{background:var(--accent);border-color:var(--accent);color:var(--ink);transform:rotate(45deg)}
+  .newsletter button svg{width:14px;height:14px}
+  .form-note{font-family:var(--mono);font-size:8px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:16px 0 0;line-height:1.8;min-height:15px}
+  .footer-cols{display:flex;gap:64px;justify-content:flex-end}
+  .footer-col h4{font-family:var(--mono);font-size:8px;font-weight:400;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);margin:0 0 20px}
+  .footer-col a,.footer-col p{display:block;font-size:12.5px;color:var(--cream-dim);margin:0;padding:5px 0;transition:color .3s,transform .3s}
+  .footer-col a:hover{color:var(--accent);transform:translateX(3px)}
+  .footer-col .addr{line-height:1.6;color:var(--muted);font-size:11.5px;margin-top:6px}
+  .footer-word{
+    margin:60px 0 34px;text-align:center;
+    font-family:var(--serif);font-weight:400;
+    font-size:clamp(70px,15.6vw,250px);line-height:.75;letter-spacing:-.04em;
+    color:transparent;-webkit-text-stroke:1px rgba(243,231,214,.22);
+    transition:color .7s var(--ease),-webkit-text-stroke-color .7s var(--ease);
+    white-space:nowrap;user-select:none;
+  }
+  .footer-word:hover{color:rgba(243,231,214,.05);-webkit-text-stroke-color:rgba(217,160,102,.7)}
+  .footer-bottom{display:flex;align-items:center;justify-content:space-between;gap:24px;padding-top:22px;border-top:1px solid var(--line-soft);
+    font-family:var(--mono);font-size:8px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+  .footer-bottom a{color:var(--cream-dim);display:inline-flex;align-items:center;gap:8px}
+  .footer-bottom a:hover{color:var(--accent)}
+  .to-top{transition:transform .4s var(--ease)}
+  .to-top:hover{transform:translateY(-3px)}
+
+  /* ————— Cursor & progress ————— */
+  .progress{position:fixed;top:0;left:0;height:2px;width:100%;z-index:70;transform:scaleX(0);transform-origin:left;background:linear-gradient(90deg,var(--accent),var(--accent-2));pointer-events:none}
+  .cursor,.cursor-ring{position:fixed;top:0;left:0;z-index:120;pointer-events:none;border-radius:50%;transform:translate(-50%,-50%);opacity:0}
+  .cursor{width:5px;height:5px;background:var(--accent)}
+  .cursor-ring{
+    width:40px;height:40px;border:1px solid rgba(243,231,214,.4);
+    transition:width .4s var(--ease),height .4s var(--ease),background .4s,border-color .4s,opacity .3s;
+  }
+  body.cursor-active .cursor,body.cursor-active .cursor-ring{opacity:1}
+  .cursor-ring.is-hover{width:64px;height:64px;background:rgba(243,231,214,.06);border-color:rgba(243,231,214,.75)}
+  @media (hover:hover) and (pointer:fine){
+    body,a,button,input,.menu-row{cursor:none}
+  }
+  @media (hover:none),(pointer:coarse){
+    .cursor,.cursor-ring{display:none}
+    body,a,button,input,.menu-row{cursor:auto}
+  }
+
+  /* ————— Reveal ————— */
+  [data-reveal]{
+    opacity:0;transform:translateY(34px);
+    transition:opacity 1.05s var(--ease),transform 1.05s var(--ease);
+    transition-delay:var(--d,0s);
+  }
+  [data-reveal].in{opacity:1;transform:none}
+
+  /* ————— Responsive ————— */
+  @media (max-width:1180px){
+    :root{--pad:32px}
+    .hud{width:238px}
+    .menu-head,.method-head{grid-template-columns:1fr .6fr;gap:34px}
+    .footer-top{grid-template-columns:1.1fr 1fr;gap:50px}
+  }
+  @media (max-width:980px){
+    :root{--pad:26px}
+    .nav{display:flex;gap:20px}
+    .nav a{font-size:8.5px;letter-spacing:.14em}
+    .hero-title{font-size:clamp(80px,17vw,160px)}
+    .hero-coords{display:none}
+    .hud{display:none}
+    .story-grid{grid-template-columns:1fr;gap:40px}
+    .story-side{position:static;min-height:0;flex-direction:row;align-items:flex-end}
+    .side-mark{display:none}
+    .menu-head,.method-head{grid-template-columns:1fr;gap:28px}
+    .menu-intro,.method-intro{justify-self:start;text-align:left;max-width:420px}
+    .method-grid{grid-template-columns:1fr}
+    .method-card{border-right:0;border-bottom:1px solid var(--line);min-height:0;padding:36px 28px 40px}
+    .method-card:last-child{border-bottom:0}
+    .visit-grid{grid-template-columns:1fr;gap:48px}
+    .footer-top{grid-template-columns:1fr;gap:54px}
+    .footer-cols{justify-content:flex-start;gap:48px}
+  }
+  @media (max-width:760px), (max-width:1024px) and (orientation:portrait){
+    :root{--pad:20px}
+    .site-header{padding:16px var(--pad);gap:10px}
+    .brand-sub{display:none}
+    .brand-name{font-size:18px}
+    .brand-mark{width:34px;height:34px}
+    .header-cta{display:none}
+    .mobile-menu-toggle{display:inline-flex;flex-shrink:0}
+    .nav{display:none;position:absolute;top:calc(100% + 8px);left:var(--pad);right:var(--pad);padding:8px 18px;background:rgba(17,11,7,.97);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 48px rgba(0,0,0,.35);flex-direction:column;align-items:stretch;gap:0}
+    .nav.is-open{display:flex}
+    .nav a{display:block;font-size:10px;letter-spacing:.16em;padding:14px 2px;border-bottom:1px solid var(--line-soft)}
+    .nav a:last-child{border-bottom:0}
+    .hero{padding-top:112px;justify-content:flex-start}
+    .hero-eyebrow{margin-bottom:26px;font-size:8px;letter-spacing:.18em}
+    .hero-title{font-size:clamp(72px,22.5vw,120px);line-height:.8}
+    .hero-sub{margin-top:clamp(180px,34vh,290px);gap:24px}
+    .hero-sub p{font-size:14px}
+    .hero-foot{padding-top:46px;font-size:8px;gap:10px}
+    .hero-est{display:block;font-size:7.5px;letter-spacing:.1em}
+    .scroll-cue .line{width:30px}
+    .band{padding:15px 0}
+    .band-group{font-size:21px}
+    .section{padding:100px var(--pad)}
+    .section-head{margin-bottom:52px;padding-top:14px}
+    .section-head .right{display:none}
+    .story-grid{gap:32px}
+    .story-title{font-size:clamp(40px,11.4vw,64px);margin-bottom:32px}
+    .story-copy{grid-template-columns:1fr;gap:18px}
+    .story-copy p{font-size:13.5px}
+    .stats{gap:14px;margin-top:48px;padding-top:22px}
+    .stat-num{font-size:clamp(30px,8.6vw,44px)}
+    .stat-lab{font-size:7px;letter-spacing:.12em}
+    .menu-head{margin-bottom:44px}
+    .menu-title{font-size:clamp(52px,15vw,84px)}
+    .menu-row{grid-template-columns:30px minmax(0,1fr) auto;gap:10px 14px;padding:22px 2px}
+    .menu-row:hover{padding-left:8px;padding-right:4px}
+    .menu-notes{grid-column:2/4;grid-row:2;margin-top:1px;font-size:8px}
+    .menu-price{font-size:12px}
+    .menu-arrow{display:none}
+    .menu-name{font-size:clamp(20px,7vw,27px);overflow-wrap:anywhere}
+    .menu-foot{flex-direction:column;align-items:flex-start;gap:18px}
+    .method-card h3{font-size:28px}
+    .quote{padding:80px 0 10px}
+    .quote-mark{top:38px;font-size:90px}
+    .visit-wrap{padding:0 8px 8px}
+    .visit{border-radius:20px}
+    .visit-title{font-size:clamp(44px,13.5vw,72px)}
+    .visit .section-head{margin-bottom:44px}
+    .hours{max-width:none}
+    .site-footer{padding-top:80px}
+    .footer-cols{gap:38px;flex-wrap:wrap}
+    .footer-lead h3{font-size:31px}
+    .footer-word{font-size:18vw;margin:44px 0 28px}
+    .footer-bottom{flex-wrap:wrap;gap:12px;font-size:7px}
+    .footer-bottom .credit{display:none}
+  }
+  @media (max-width:980px), (max-width:1024px) and (orientation:portrait){
+    #webgl{
+      -webkit-mask-image:linear-gradient(to right,rgba(0,0,0,.16) 0,#000 14%,#000 86%,rgba(0,0,0,.16) 100%);
+      mask-image:linear-gradient(to right,rgba(0,0,0,.16) 0,#000 14%,#000 86%,rgba(0,0,0,.16) 100%);
+    }
+  }
+  @media (min-width:761px) and (max-width:1024px) and (orientation:portrait){
+    .brand-name{font-size:20px}
+    .brand-mark{width:38px;height:38px}
+    .nav a{font-size:8.5px;letter-spacing:.16em}
+    .hero-sub{margin-top:clamp(320px,42vh,560px)}
+  }
+  @media (max-width:380px){
+    .nav{gap:8px}
+    .nav a{font-size:7px;letter-spacing:.08em}
+    .brand-name{font-size:17px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+    [data-reveal]{opacity:1;transform:none}
+    .hero-title .line>span{transform:none}
+    .hero-sub,.hero-foot,.hud{opacity:1;transform:none}
+  }
+</style>
+</head>
+<body>
+
+<a class="skip-link" href="#content">Skip to content</a>
+
+<div id="preloader" aria-hidden="true">
+  <div class="pre-inner">
+    <div class="pre-brand" data-business-brand>Brew <em>Lab</em></div>
+    <div class="pre-sub" data-business-preloader-sub>Coffee &amp; Fermentation · Brooklyn</div>
+    <div class="pre-bar"><span id="preBar"></span></div>
+    <div class="pre-count"><span id="preCount">000</span> — calibrating</div>
+  </div>
+</div>
+
+<div class="grain" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
+<div class="progress" id="progress" aria-hidden="true"></div>
+<div class="cursor" id="cursor" aria-hidden="true"></div>
+<div class="cursor-ring" id="cursorRing" aria-hidden="true"></div>
+
+<canvas id="webgl" aria-hidden="true"></canvas>
+
+<header class="site-header" id="siteHeader">
+  <a class="brand" href="#top" aria-label="Brew Lab home">
+    <span class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 3h6M10 3v5.5L4.8 18.2A2 2 0 0 0 6.6 21h10.8a2 2 0 0 0 1.8-2.8L14 8.5V3"/>
+        <path d="M7.4 15.5h9.2"/>
+      </svg>
+    </span>
+    <span class="brand-text">
+      <span class="brand-name" data-business-name>Brew Lab</span>
+      <span class="brand-sub" data-business-tagline>Coffee &amp; Fermentation</span>
+    </span>
+  </a>
+  <nav class="nav" id="primaryNav" aria-label="Primary">
+    <a href="#story">Ethos</a>
+    <a href="#menu">Menu</a>
+    <a href="#method">Method</a>
+    <a href="#visit">Visit</a>
+  </nav>
+  <button class="mobile-menu-toggle" id="mobileMenuToggle" type="button" aria-controls="primaryNav" aria-expanded="false" aria-label="Open navigation">Menu <span aria-hidden="true">＋</span></button>
+  <a href="#visit" class="btn btn-solid header-cta magnetic">
+    Book a seat
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg>
+  </a>
+</header>
+
+<main id="content">
+  <section class="hero" id="top">
+    <div class="hero-content">
+      <p class="label hero-eyebrow"><span class="dot"></span> <span data-business-eyebrow>Specialty coffee · Fermentation · Brooklyn</span></p>
+      <h1 class="hero-title" data-business-hero-title>
+        <span class="line"><span>Brew</span></span>
+        <span class="line line-2"><span><em>Lab<span class="dot">.</span></em></span></span>
+      </h1>
+      <div class="hero-sub">
+        <p data-business-hero-copy>A coffee laboratory on Wythe Avenue. We roast small lots, measure every variable, and serve the results — <em>no shortcuts, no syrup, no ceremony.</em></p>
+        <div class="hero-actions">
+          <a href="#visit" class="btn btn-solid magnetic">
+            Reserve a seat
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg>
+          </a>
+          <a href="#menu" class="text-link">
+            Explore the menu
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M6 14l6 6 6-6"/></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <aside class="hud" aria-hidden="true">
+      <div class="hud-head"><span class="hud-dot"></span> Live extraction <span class="hud-id">LOT 042</span></div>
+      <div class="hud-row"><span>Origin</span><b>Ethiopia / Guji</b></div>
+      <div class="hud-row"><span>Dose</span><b>18.0 g</b></div>
+      <div class="hud-row"><span>Water</span><b>92.4 °C</b></div>
+      <div class="hud-row"><span>Ratio</span><b>1 : 16</b></div>
+      <div class="hud-row"><span>TDS</span><b>1.38 %</b></div>
+      <div class="hud-foot">
+        <div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <span>Reading stable</span>
+      </div>
+    </aside>
+
+    <div class="hero-foot">
+      <div class="scroll-cue"><span class="line"></span> Scroll to explore</div>
+      <div class="hero-coords" data-business-coordinates>40.7128° N / 74.0060° W</div>
+      <div class="hero-est" data-business-hero-hours>Tue–Sun / 07:00–18:00</div>
+    </div>
+  </section>
+
+  <div class="band" aria-hidden="true">
+    <div class="band-track">
+      <div class="band-group">
+        Single origin <span class="sep">✳</span> Precision roasted <span class="sep">✳</span> Slow extracted <span class="sep">✳</span> Bottled in Brooklyn <span class="sep">✳</span>
+      </div>
+      <div class="band-group">
+        Single origin <span class="sep">✳</span> Precision roasted <span class="sep">✳</span> Slow extracted <span class="sep">✳</span> Bottled in Brooklyn <span class="sep">✳</span>
+      </div>
+    </div>
+  </div>
+
+  <section class="section story" id="story">
+    <div class="section-head" data-reveal>
+      <p class="label"><b>01</b> / Ethos</p>
+      <p class="label right" data-business-location-short>Wythe Ave, Brooklyn</p>
+    </div>
+    <div class="story-grid">
+      <div class="story-side" data-reveal>
+        <p class="side-note">A coffee laboratory for the <em>incurably curious.</em></p>
+        <div class="side-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width=".7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 3h6M10 3v5.5L4.8 18.2A2 2 0 0 0 6.6 21h10.8a2 2 0 0 0 1.8-2.8L14 8.5V3"/>
+            <path d="M7.4 15.5h9.2"/>
+          </svg>
+        </div>
+      </div>
+      <div class="story-main">
+        <h2 class="display story-title" data-reveal style="--d:.08s">Coffee is a science.<br>Drinking it should be a <em>ritual.</em></h2>
+        <div class="story-copy">
+          <p data-reveal style="--d:.16s">Brew Lab began as a two-tap experiment in a Bushwick basement: one grinder, one scale, and an unreasonable number of spreadsheets. Today we roast on a twelve-kilo Loring, brew six ways before noon, and still argue about water chemistry.</p>
+          <p data-reveal style="--d:.24s">Every lot is cupped blind and bought at a price we can say out loud. Every recipe is logged, repeated, and revised. Because a great cup you can’t reproduce is just luck — and we’re not in the luck business.</p>
+        </div>
+        <div class="stats" data-reveal style="--d:.32s">
+          <div class="stat">
+            <div class="stat-num"><span data-count="12">0</span><sup>+</sup></div>
+            <div class="stat-lab">Origins in rotation</div>
+          </div>
+          <div class="stat">
+            <div class="stat-num"><span data-count="92.4" data-decimals="1">0</span><sup>°</sup></div>
+            <div class="stat-lab">Average extraction temp</div>
+          </div>
+          <div class="stat">
+            <div class="stat-num"><span data-count="48">0</span><sup>h</sup></div>
+            <div class="stat-lab">Slow cold brew steep</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section menu" id="menu">
+    <div class="section-head" data-reveal>
+      <p class="label"><b>02</b> / The Menu</p>
+      <p class="label right">Rotating / Winter 2026</p>
+    </div>
+    <div class="menu-head">
+      <h2 class="display menu-title" data-reveal>Experiments<br><em>on tap.</em></h2>
+      <p class="menu-intro" data-reveal style="--d:.1s"><strong>Six pours, engineered daily</strong>Our tasting flight is three 90ml pours of a single origin, brewed three ways. One bean, three variables, one very caffeinated hour.</p>
+    </div>
+    <div class="menu-list">
+      <a class="menu-row" href="#visit" data-accent="#e3a96b" data-reveal>
+        <span class="menu-idx">01</span>
+        <span class="menu-name">Espresso Tonic</span>
+        <span class="menu-notes">Cascara · Lime · Sparkling</span>
+        <span class="menu-price">$6</span>
+        <span class="menu-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
+      </a>
+      <a class="menu-row" href="#visit" data-accent="#c98a5c" data-reveal style="--d:.05s">
+        <span class="menu-idx">02</span>
+        <span class="menu-name">Nitro Cold Brew</span>
+        <span class="menu-notes">Cacao · Velvet · No sugar</span>
+        <span class="menu-price">$7</span>
+        <span class="menu-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
+      </a>
+      <a class="menu-row" href="#visit" data-accent="#eac79a" data-reveal style="--d:.1s">
+        <span class="menu-idx">03</span>
+        <span class="menu-name">V60 Single Origin</span>
+        <span class="menu-notes">Bergamot · Honey · Jasmine</span>
+        <span class="menu-price">$8</span>
+        <span class="menu-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
+      </a>
+      <a class="menu-row" href="#visit" data-accent="#d9796a" data-reveal style="--d:.15s">
+        <span class="menu-idx">04</span>
+        <span class="menu-name">Cascara Fizz</span>
+        <span class="menu-notes">Hibiscus · Cherry · Soda</span>
+        <span class="menu-price">$6</span>
+        <span class="menu-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
+      </a>
+      <a class="menu-row" href="#visit" data-accent="#d9a066" data-reveal style="--d:.2s">
+        <span class="menu-idx">05</span>
+        <span class="menu-name">Brown Butter Latte</span>
+        <span class="menu-notes">Toasted · Sea salt · Muscovado</span>
+        <span class="menu-price">$7</span>
+        <span class="menu-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
+      </a>
+      <a class="menu-row" href="#visit" data-accent="#b98a5a" data-reveal style="--d:.25s">
+        <span class="menu-idx">06</span>
+        <span class="menu-name">The Lab Flight</span>
+        <span class="menu-notes">Three pours · One origin · Three variables</span>
+        <span class="menu-price">$14</span>
+        <span class="menu-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
+      </a>
+    </div>
+    <div class="menu-foot" data-reveal>
+      <p>Espresso $4 / Filter $5 / Oat milk +1<br>Beans &amp; bottled brews to take home</p>
+      <a href="#visit" class="text-link">
+        Full menu &amp; beans
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg>
+      </a>
+    </div>
+  </section>
+
+  <section class="section method" id="method">
+    <div class="section-head" data-reveal>
+      <p class="label"><b>03</b> / The Method</p>
+      <p class="label right">Logged &amp; repeatable</p>
+    </div>
+    <div class="method-head">
+      <h2 class="display method-title" data-reveal>Measure twice.<br><em>Pour once.</em></h2>
+      <p class="method-intro" data-reveal style="--d:.1s">Three rules taped above the grinder. Everything else is a variable we’re still testing.</p>
+    </div>
+    <div class="method-grid">
+      <article class="method-card" data-reveal>
+        <div class="method-top">
+          <span class="method-num">01</span>
+          <span class="method-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c4.4 0 8-3.2 8-7.2 0-5.3-8-11.8-8-11.8S4 8.5 4 13.8C4 17.8 7.6 21 12 21Z"/><path d="M12 17a2.5 2.5 0 0 0 2.5-2.5"/></svg></span>
+        </div>
+        <div>
+          <h3>Source</h3>
+          <p>Nine producers across Ethiopia, Colombia and Guatemala. Every lot is cupped blind, scored on the same sheet, and bought at a price we can say out loud.</p>
+        </div>
+        <div class="method-meta"><span>Traceable</span><span>01—09</span></div>
+      </article>
+      <article class="method-card" data-reveal style="--d:.08s">
+        <div class="method-top">
+          <span class="method-num">02</span>
+          <span class="method-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16M6 15h12M8 11h8M10 7h4M12 3v0"/><circle cx="12" cy="12" r="9"/></svg></span>
+        </div>
+        <div>
+          <h3>Calibrate</h3>
+          <p>Water at 92°C. Ratio at 1:16. Grind measured to the micron. We log every brew on the wall — because a number you don’t write down is a rumour.</p>
+        </div>
+        <div class="method-meta"><span>1.38% TDS</span><span>92.4°C</span></div>
+      </article>
+      <article class="method-card" data-reveal style="--d:.16s">
+        <div class="method-top">
+          <span class="method-num">03</span>
+          <span class="method-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h11v6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4V8Z"/><path d="M16 9h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8 3v2M12 2v3"/></svg></span>
+        </div>
+        <div>
+          <h3>Serve</h3>
+          <p>No syrups. No secret menu. If it doesn’t taste like the farm it came from, it doesn’t leave the bar. The cup is the only result that matters.</p>
+        </div>
+        <div class="method-meta"><span>Farm-first</span><span>A—Z</span></div>
+      </article>
+    </div>
+    <div class="quote" data-reveal>
+      <span class="quote-mark" aria-hidden="true">“</span>
+      <blockquote>A recipe is a hypothesis.<br>The cup is the <em>evidence.</em></blockquote>
+      <cite>— House rule no. 3</cite>
+    </div>
+  </section>
+
+  <section class="visit-wrap" id="visit">
+    <div class="visit">
+      <div class="section-head" data-reveal>
+        <p class="label"><b>04</b> / Visit</p>
+        <p class="label right" style="color:rgba(23,16,9,.5)">Six seats at the bar</p>
+      </div>
+      <div class="visit-grid">
+        <div class="visit-main">
+          <h2 class="display visit-title" data-reveal>Come get your<br>hands <em>dirty.</em></h2>
+          <p data-reveal style="--d:.08s">Tastings every Saturday at 10am. One table, six seats, and a lot of coffee. Walk-ins welcome, experiments encouraged, laptops politely retired after four.</p>
+          <a href="#visit" class="btn btn-dark magnetic" data-config-link="booking" data-reveal style="--d:.16s">
+            Book a tasting
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg>
+          </a>
+        </div>
+        <div class="visit-info" data-reveal style="--d:.12s">
+          <div class="info-block">
+            <p class="label">Address</p>
+            <p data-business-address>68 Wythe Avenue<br>Brooklyn, NY 11249</p>
+            <a href="#visit" class="text-link dark" data-config-link="directions">
+              Get directions
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg>
+            </a>
+          </div>
+          <div class="info-block hours">
+            <div class="hours-row"><span>Mon</span><span>Closed</span></div>
+            <div class="hours-row"><span>Tue — Fri</span><span>07:00 — 18:00</span></div>
+            <div class="hours-row"><span>Sat — Sun</span><span>08:00 — 19:00</span></div>
+          </div>
+          <div class="info-note">Groups of six or more, write ahead. We’ll set up the cupping table.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer" id="footer">
+  <div class="footer-top">
+    <div class="footer-lead">
+      <p class="label"><b>05</b> / Stay close</p>
+      <h3>Good coffee is a moving target. <em>Stay close.</em></h3>
+      <form class="newsletter" id="newsletter" novalidate>
+        <label for="email" class="sr-only">Email address</label>
+        <input id="email" type="email" name="email" placeholder="Your email address" autocomplete="email" required />
+        <button type="submit" aria-label="Subscribe">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg>
+        </button>
+      </form>
+      <p class="form-note" id="formNote" role="status" aria-live="polite">Demo form — connect an email service in config.js before publishing.</p>
+    </div>
+    <div class="footer-cols">
+      <div class="footer-col">
+        <h4>Explore</h4>
+        <a href="#story">Ethos</a>
+        <a href="#menu">Menu</a>
+        <a href="#method">Method</a>
+        <a href="#visit">Visit</a>
+      </div>
+      <div class="footer-col">
+        <h4>Follow</h4>
+        <a href="#footer" data-config-social="instagram">Instagram</a>
+        <a href="#footer" data-config-social="youtube">YouTube</a>
+        <a href="#footer" data-config-social="arena">Are.na</a>
+        <a href="#footer" data-config-social="spotify">Spotify</a>
+      </div>
+      <div class="footer-col">
+        <h4>Find us</h4>
+        <p class="addr" data-business-footer-address>68 Wythe Avenue<br>Brooklyn, NY 11249<br>Tue–Sun, from 07:00</p>
+      </div>
+    </div>
+  </div>
+  <div class="footer-word" aria-hidden="true" data-business-footer-name>Brew Lab</div>
+  <div class="footer-bottom">
+    <span data-business-copyright>© 2026 Brew Lab Coffee Co.</span>
+    <span class="credit" data-business-credit>Made in Brooklyn with too much caffeine.</span>
+    <a href="#top" class="to-top">Back to top ↑</a>
+  </div>
+</footer>
+
+<script src="config.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  const doc = document.documentElement;
+  const body = document.body;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  /* ————— Business configuration ————— */
+  const business = window.BREW_LAB_CONFIG || {};
+  const setText = function (selector, value) {
+    if (value === undefined || value === null) return;
+    const node = document.querySelector(selector);
+    if (node) node.textContent = String(value);
+  };
+  const setHtml = function (selector, value) {
+    if (value === undefined || value === null) return;
+    const node = document.querySelector(selector);
+    if (node) node.innerHTML = String(value);
+  };
+
+  if (business.name) {
+    document.querySelectorAll('[data-business-name], [data-business-footer-name]').forEach(function (node) {
+      node.textContent = business.name;
+    });
+    setText('[data-business-title]', business.name + (business.tagline ? ' — ' + business.tagline : ''));
+    const brandLink = document.querySelector('.brand');
+    if (brandLink) brandLink.setAttribute('aria-label', business.name + ' home');
+  }
+  if (business.tagline) {
+    setText('[data-business-tagline]', business.tagline);
+    setText('[data-business-preloader-sub]', business.tagline + (business.locationShort ? ' · ' + business.locationShort : ''));
+  }
+  if (business.preloaderBrandHtml) setHtml('[data-business-brand]', business.preloaderBrandHtml);
+  if (business.heroTitleHtml) setHtml('[data-business-hero-title]', business.heroTitleHtml);
+  if (business.eyebrow) setText('[data-business-eyebrow]', business.eyebrow);
+  if (business.heroCopy) setText('[data-business-hero-copy]', business.heroCopy);
+  if (business.locationShort) setText('[data-business-location-short]', business.locationShort);
+  if (business.addressHtml) {
+    setHtml('[data-business-address]', business.addressHtml);
+    setHtml('[data-business-footer-address]', business.footerAddressHtml || business.addressHtml);
+  }
+  if (business.metaDescription) {
+    const meta = document.querySelector('[data-business-meta-description]');
+    if (meta) meta.setAttribute('content', business.metaDescription);
+  }
+  if (business.copyright) setText('[data-business-copyright]', business.copyright);
+  if (business.footerCredit) setText('[data-business-credit]', business.footerCredit);
+  if (business.coordinates) setText('[data-business-coordinates]', business.coordinates);
+  if (business.heroHours) setText('[data-business-hero-hours]', business.heroHours);
+
+  if (business.theme && typeof business.theme === 'object') {
+    const root = document.documentElement;
+    Object.keys(business.theme).forEach(function (key) {
+      if (/^--[a-z0-9-]+$/i.test(key) && typeof business.theme[key] === 'string') {
+        root.style.setProperty(key, business.theme[key]);
+      }
+    });
+  }
+
+  if (Array.isArray(business.menu)) {
+    const rows = document.querySelectorAll('.menu-row');
+    business.menu.slice(0, rows.length).forEach(function (item, index) {
+      const row = rows[index];
+      if (!row || !item) return;
+      const name = row.querySelector('.menu-name');
+      const notes = row.querySelector('.menu-notes');
+      const price = row.querySelector('.menu-price');
+      const number = row.querySelector('.menu-idx');
+      if (name && item.name !== undefined) name.textContent = item.name;
+      if (notes && item.description !== undefined) notes.textContent = item.description;
+      if (price && item.price !== undefined) price.textContent = item.price;
+      if (number) number.textContent = String(index + 1).padStart(2, '0');
+      if (item.accent) row.setAttribute('data-accent', item.accent);
+      if (item.url) row.href = item.url;
+      else row.href = '#visit';
+    });
+  }
+
+  if (Array.isArray(business.hours)) {
+    const hourRows = document.querySelectorAll('.hours-row');
+    business.hours.slice(0, hourRows.length).forEach(function (item, index) {
+      if (!hourRows[index]) return;
+      const cells = hourRows[index].querySelectorAll('span');
+      if (cells[0] && item.days !== undefined) cells[0].textContent = item.days;
+      if (cells[1] && item.hours !== undefined) cells[1].textContent = item.hours;
+    });
+  }
+
+  /* ————— Preloader ————— */
+  const preloader = document.getElementById('preloader');
+  const preBar = document.getElementById('preBar');
+  const preCount = document.getElementById('preCount');
+  const DURATION = reduceMotion ? 450 : 2000;
+  const startedAt = performance.now();
+  let finished = false;
+
+  function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+
+  function finish() {
+    if (finished) return;
+    finished = true;
+    preCount.textContent = '100';
+    preBar.style.transform = 'scaleX(1)';
+    setTimeout(function () {
+      preloader.classList.add('done');
+      body.classList.add('loaded');
+      doc.classList.remove('is-loading');
+      setTimeout(function () { if (preloader.parentNode) preloader.parentNode.removeChild(preloader); }, 1400);
+    }, reduceMotion ? 0 : 240);
+  }
+
+  function preTick(now) {
+    if (finished) return;
+    const p = Math.min(1, (now - startedAt) / DURATION);
+    const v = Math.floor(easeOutCubic(p) * 100);
+    preCount.textContent = String(v).padStart(3, '0');
+    preBar.style.transform = 'scaleX(' + (p) + ')';
+    if (p < 1) requestAnimationFrame(preTick);
+    else finish();
+  }
+  requestAnimationFrame(preTick);
+  // Safety net: never leave the page behind a loader.
+  setTimeout(finish, 5200);
+
+  /* ————— Header + progress ————— */
+  const header = document.getElementById('siteHeader');
+  const progress = document.getElementById('progress');
+  const visitCard = document.querySelector('.visit');
+  const menuToggle = document.getElementById('mobileMenuToggle');
+  const primaryNav = document.getElementById('primaryNav');
+
+  function setMobileMenu(open) {
+    if (!menuToggle || !primaryNav) return;
+    primaryNav.classList.toggle('is-open', open);
+    menuToggle.setAttribute('aria-expanded', String(open));
+    menuToggle.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
+    menuToggle.innerHTML = open ? 'Close <span aria-hidden="true">×</span>' : 'Menu <span aria-hidden="true">＋</span>';
+  }
+
+  if (menuToggle && primaryNav) {
+    menuToggle.addEventListener('click', function () {
+      setMobileMenu(menuToggle.getAttribute('aria-expanded') !== 'true');
+    });
+    primaryNav.querySelectorAll('a').forEach(function (link) {
+      link.addEventListener('click', function () { setMobileMenu(false); });
+    });
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && menuToggle.getAttribute('aria-expanded') === 'true') {
+        setMobileMenu(false);
+        menuToggle.focus();
+      }
+    });
+    document.addEventListener('click', function (event) {
+      if (!header.contains(event.target)) setMobileMenu(false);
+    });
+  }
+  let maxScroll = 1;
+
+  function measure() {
+    maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
+  }
+  measure();
+  window.addEventListener('resize', measure);
+
+  /* ————— Cursor ————— */
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  const pointer = { x: window.innerWidth / 2, y: window.innerHeight / 2, rx: window.innerWidth / 2, ry: window.innerHeight / 2 };
+
+  if (finePointer && !reduceMotion) {
+    window.addEventListener('pointermove', function (e) {
+      pointer.x = e.clientX;
+      pointer.y = e.clientY;
+      body.classList.add('cursor-active');
+    }, { passive: true });
+    document.addEventListener('pointerleave', function () { body.classList.remove('cursor-active'); });
+  }
+
+  const hoverSelector = 'a, button, .menu-row, input, .band';
+  document.addEventListener('pointerover', function (e) {
+    if (!finePointer) return;
+    if (e.target.closest(hoverSelector)) ring.classList.add('is-hover');
+  });
+  document.addEventListener('pointerout', function (e) {
+    if (!finePointer) return;
+    if (e.target.closest(hoverSelector)) ring.classList.remove('is-hover');
+  });
+
+  /* ————— Marquee hover pause + magnetic buttons ————— */
+  const magnetics = Array.prototype.slice.call(document.querySelectorAll('.magnetic'));
+  magnetics.forEach(function (el) {
+    if (!finePointer || reduceMotion) return;
+    el.addEventListener('pointermove', function (e) {
+      const r = el.getBoundingClientRect();
+      const mx = e.clientX - (r.left + r.width / 2);
+      const my = e.clientY - (r.top + r.height / 2);
+      el.style.transform = 'translate(' + (mx * 0.16) + 'px,' + (my * 0.22) + 'px)';
+    });
+    el.addEventListener('pointerleave', function () {
+      el.style.transform = '';
+    });
+  });
+
+  /* ————— Reveal on scroll ————— */
+  const revealEls = document.querySelectorAll('[data-reveal]');
+  if ('IntersectionObserver' in window && !reduceMotion) {
+    const io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+    revealEls.forEach(function (el) { io.observe(el); });
+  } else {
+    revealEls.forEach(function (el) { el.classList.add('in'); });
+  }
+
+  /* ————— Animated stats ————— */
+  const statHost = document.querySelector('.stats');
+  let statsDone = false;
+  function runStats() {
+    if (statsDone) return;
+    statsDone = true;
+    document.querySelectorAll('[data-count]').forEach(function (el) {
+      const target = parseFloat(el.getAttribute('data-count'));
+      const decimals = parseInt(el.getAttribute('data-decimals') || '0', 10);
+      const start = performance.now();
+      const dur = reduceMotion ? 1 : 1500;
+      function step(now) {
+        const p = Math.min(1, (now - start) / dur);
+        const eased = 1 - Math.pow(1 - p, 3);
+        el.textContent = (target * eased).toFixed(decimals);
+        if (p < 1) requestAnimationFrame(step);
+        else el.textContent = target.toFixed(decimals);
+      }
+      requestAnimationFrame(step);
+    });
+  }
+  if (statHost && 'IntersectionObserver' in window) {
+    const statIO = new IntersectionObserver(function (entries) {
+      if (entries[0].isIntersecting) { runStats(); statIO.disconnect(); }
+    }, { threshold: 0.4 });
+    statIO.observe(statHost);
+  } else { runStats(); }
+
+  /* ————— Menu → 3D accent handoff ————— */
+  document.querySelectorAll('.menu-row').forEach(function (row) {
+    const accent = row.getAttribute('data-accent') || '#d9a066';
+    row.style.setProperty('--row-accent', accent);
+    row.addEventListener('pointerenter', function () {
+      if (typeof window.__brewLabSetAccent === 'function') window.__brewLabSetAccent(accent);
+    });
+    row.addEventListener('pointerleave', function () {
+      if (typeof window.__brewLabSetAccent === 'function') window.__brewLabSetAccent('#d9a066');
+    });
+  });
+
+  /* ————— Newsletter ————— */
+  const form = document.getElementById('newsletter');
+  const note = document.getElementById('formNote');
+  if (form && note) {
+    form.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      const input = form.querySelector('input[type="email"]');
+      const endpoint = window.BREW_LAB_CONFIG && window.BREW_LAB_CONFIG.newsletterEndpoint;
+      if (!input || !input.value || !input.validity.valid) {
+        note.textContent = 'That address doesn’t look right — one more try?';
+        if (input) input.focus();
+        return;
+      }
+      if (!endpoint) {
+        note.textContent = 'Newsletter signup is a demo. Add your email service endpoint in config.js.';
+        return;
+      }
+      const submitButton = form.querySelector('button[type="submit"]');
+      if (submitButton) submitButton.disabled = true;
+      note.textContent = 'Sending your request…';
+      try {
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({ email: input.value })
+        });
+        if (!response.ok) throw new Error('Newsletter service rejected the request.');
+        note.textContent = 'Thanks for subscribing. You’re on the list.';
+        input.value = '';
+      } catch (error) {
+        note.textContent = 'We couldn’t submit your email. Please try again later.';
+        console.error('Newsletter signup failed:', error);
+      } finally {
+        if (submitButton) submitButton.disabled = false;
+      }
+    });
+  }
+
+  /* ————— Customer-configured links ————— */
+  const config = window.BREW_LAB_CONFIG || {};
+  document.querySelectorAll('[data-config-link]').forEach(function (link) {
+    const url = config[link.getAttribute('data-config-link') + 'Url'];
+    if (url) {
+      link.href = url;
+      if (/^https?:/i.test(url)) { link.target = '_blank'; link.rel = 'noopener noreferrer'; }
+    } else {
+      link.setAttribute('aria-disabled', 'true');
+      link.title = 'Add this destination in config.js before publishing';
+      link.addEventListener('click', function (event) { event.preventDefault(); });
+    }
+  });
+  document.querySelectorAll('[data-config-social]').forEach(function (link) {
+    const key = link.getAttribute('data-config-social');
+    const url = config.social && config.social[key];
+    if (url) {
+      link.href = url; link.target = '_blank'; link.rel = 'noopener noreferrer';
+    } else {
+      link.setAttribute('aria-disabled', 'true');
+      link.title = 'Add this social profile in config.js before publishing';
+      link.addEventListener('click', function (event) { event.preventDefault(); });
+    }
+  });
+
+  /* ————— Frame loop: cursor, header, progress ————— */
+  let lastScroll = -1;
+  let uiFrameId = 0;
+  function frame(now) {
+    if (finePointer && !reduceMotion) {
+      pointer.rx += (pointer.x - pointer.rx) * 0.16;
+      pointer.ry += (pointer.y - pointer.ry) * 0.16;
+      cursor.style.transform = 'translate3d(' + pointer.x + 'px,' + pointer.y + 'px,0) translate(-50%,-50%)';
+      ring.style.transform = 'translate3d(' + pointer.rx + 'px,' + pointer.ry + 'px,0) translate(-50%,-50%)';
+    }
+    const y = window.scrollY || window.pageYOffset;
+    if (y !== lastScroll) {
+      lastScroll = y;
+      if (header) {
+        header.classList.toggle('scrolled', y > 30);
+        if (visitCard) {
+          const vr = visitCard.getBoundingClientRect();
+          header.classList.toggle('on-light', vr.top < 78 && vr.bottom > 78);
+        }
+      }
+      if (progress) progress.style.transform = 'scaleX(' + Math.min(1, y / maxScroll) + ')';
+    }
+    if (!document.hidden) uiFrameId = requestAnimationFrame(frame);
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) {
+      cancelAnimationFrame(uiFrameId);
+    } else {
+      cancelAnimationFrame(uiFrameId);
+      uiFrameId = requestAnimationFrame(frame);
+    }
+  });
+  uiFrameId = requestAnimationFrame(frame);
+})();
+</script>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js"
+  }
+}
+</script>
+<script type="module">
+import * as THREE from 'three';
+
+(function initBrewLabScene() {
+  const canvas = document.getElementById('webgl');
+  if (!canvas) return;
+
+  let renderer;
+  try {
+    const mobileAtInit = window.innerWidth < 820 || (window.innerWidth <= 1024 && window.innerHeight > window.innerWidth);
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: !mobileAtInit, alpha: false, powerPreference: 'low-power' });
+  } catch (err) {
+    console.warn('WebGL unavailable — showing the static edition.', err);
+    return;
+  }
+
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let isMobile = window.innerWidth < 820 || (window.innerWidth <= 1024 && window.innerHeight > window.innerWidth);
+  const DPR = Math.min(window.devicePixelRatio || 1, isMobile ? 1.35 : 1.75);
+  renderer.setPixelRatio(DPR);
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.02;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+  /* ————— Helpers ————— */
+  function sRGBVec(hex) {
+    const n = parseInt(hex.replace('#', ''), 16);
+    return new THREE.Vector3(((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255);
+  }
+
+  function radialTexture(stops, size) {
+    const s = size || 256;
+    const c = document.createElement('canvas');
+    c.width = c.height = s;
+    const ctx = c.getContext('2d');
+    const g = ctx.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+    stops.forEach((st) => g.addColorStop(st[0], st[1]));
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, s, s);
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  }
+
+  /* ————— Renderer scene ————— */
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0a0705);
+  scene.fog = new THREE.FogExp2(0x0a0705, 0.017);
+
+  const camera = new THREE.PerspectiveCamera(30, window.innerWidth / window.innerHeight, 0.1, 80);
+  camera.position.set(0, 2.15, 9.7);
+
+  const envCanvas = document.createElement('canvas');
+  envCanvas.width = 1024;
+  envCanvas.height = 512;
+  (function paintEnv() {
+    const ctx = envCanvas.getContext('2d');
+    const g = ctx.createLinearGradient(0, 0, 0, 512);
+    g.addColorStop(0, '#20150b');
+    g.addColorStop(0.46, '#0d0806');
+    g.addColorStop(1, '#040302');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 1024, 512);
+    ctx.filter = 'blur(24px)';
+    const strip = (x, y, w, h, color) => {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, Math.min(w, h) / 2);
+      ctx.fill();
+    };
+    strip(160, 54, 300, 44, 'rgba(255,214,160,0.95)');
+    strip(590, 116, 330, 26, 'rgba(255,166,88,0.55)');
+    strip(812, 36, 20, 300, 'rgba(255,128,54,0.5)');
+    strip(66, 260, 470, 13, 'rgba(150,178,255,0.14)');
+    strip(280, 372, 70, 62, 'rgba(255,158,88,0.55)');
+    strip(36, 390, 220, 18, 'rgba(255,190,130,0.28)');
+    ctx.filter = 'none';
+  })();
+  const envTex = new THREE.CanvasTexture(envCanvas);
+  envTex.mapping = THREE.EquirectangularReflectionMapping;
+  envTex.colorSpace = THREE.SRGBColorSpace;
+  scene.environment = envTex;
+
+  /* ————— Backdrop ————— */
+  const backdropMat = new THREE.ShaderMaterial({
+    uniforms: {
+      uTop: { value: sRGBVec('#170e08') },
+      uBottom: { value: sRGBVec('#050302') },
+      uGlow: { value: sRGBVec('#2c170c') }
+    },
+    vertexShader: `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: `
+      varying vec2 vUv;
+      uniform vec3 uTop;
+      uniform vec3 uBottom;
+      uniform vec3 uGlow;
+      void main() {
+        vec3 col = mix(uBottom, uTop, smoothstep(0.0, 1.0, vUv.y));
+        vec2 c = vec2(0.56, 0.46);
+        float d = distance(vUv, c);
+        col += uGlow * (1.0 - smoothstep(0.0, 0.62, d)) * 0.42;
+        float vig = smoothstep(1.15, 0.2, distance(vUv, vec2(0.5)));
+        col *= 0.52 + 0.48 * vig;
+        float dith = (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 160.0;
+        gl_FragColor = vec4(col + dith, 1.0);
+      }
+    `,
+    depthWrite: false
+  });
+  const backdrop = new THREE.Mesh(new THREE.PlaneGeometry(52, 30), backdropMat);
+  backdrop.position.set(0, 2, -17);
+  scene.add(backdrop);
+
+  /* ————— Lights ————— */
+  scene.add(new THREE.AmbientLight(0x352113, 0.9));
+  const keyLight = new THREE.DirectionalLight(0xffd8ab, 3.9);
+  keyLight.position.set(4.5, 6, 5.5);
+  scene.add(keyLight);
+  const rimLight = new THREE.DirectionalLight(0xff9d5a, 2.2);
+  rimLight.position.set(-5, 3, -4);
+  scene.add(rimLight);
+  const coolLight = new THREE.DirectionalLight(0x9aa8ff, 0.35);
+  coolLight.position.set(-4, -2, 5);
+  scene.add(coolLight);
+  const underLight = new THREE.PointLight(0xff6a2a, 3.5, 7, 2);
+  underLight.position.set(0.5, -1.5, 2.6);
+  scene.add(underLight);
+
+  /* ————— Composition ————— */
+  const rig = new THREE.Group();
+  scene.add(rig);
+  const flaskGroup = new THREE.Group();
+  flaskGroup.scale.set(0.86, 1.0, 0.86);
+  rig.add(flaskGroup);
+
+  // Pedestal
+  const pedestal = new THREE.Mesh(
+    new THREE.CylinderGeometry(1.25, 1.38, 0.1, 80),
+    new THREE.MeshStandardMaterial({ color: 0x120b07, metalness: 0.72, roughness: 0.34, envMapIntensity: 1.1 })
+  );
+  pedestal.position.y = -1.55;
+  rig.add(pedestal);
+
+  const pedestalRim = new THREE.Mesh(
+    new THREE.TorusGeometry(1.252, 0.007, 8, 150),
+    new THREE.MeshBasicMaterial({ color: 0xd9a066, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false })
+  );
+  pedestalRim.rotation.x = Math.PI / 2;
+  pedestalRim.position.y = -1.5;
+  rig.add(pedestalRim);
+
+  // Shadow
+  const shadow = new THREE.Mesh(
+    new THREE.PlaneGeometry(2.8, 1.9),
+    new THREE.MeshBasicMaterial({
+      map: radialTexture([[0, 'rgba(0,0,0,.62)'], [0.5, 'rgba(0,0,0,.3)'], [1, 'rgba(0,0,0,0)']]),
+      transparent: true,
+      depthWrite: false,
+      opacity: 0.9
+    })
+  );
+  shadow.rotation.x = -Math.PI / 2;
+  shadow.position.y = -1.487;
+  rig.add(shadow);
+
+  const pool = new THREE.Mesh(
+    new THREE.PlaneGeometry(4.0, 4.0),
+    new THREE.MeshBasicMaterial({
+      map: radialTexture([[0, 'rgba(255,166,90,.5)'], [0.45, 'rgba(255,130,50,.14)'], [1, 'rgba(255,110,40,0)']]),
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      opacity: 0.34
+    })
+  );
+  pool.rotation.x = -Math.PI / 2;
+  pool.position.y = -1.482;
+  rig.add(pool);
+
+  /* ————— Glass beaker ————— */
+  const glassMat = new THREE.MeshPhysicalMaterial({
+    color: 0xffffff,
+    metalness: 0,
+    roughness: 0.06,
+    transmission: 1,
+    thickness: 0.32,
+    ior: 1.47,
+    envMapIntensity: 2.3,
+    clearcoat: 1,
+    clearcoatRoughness: 0.03,
+    transparent: true,
+    side: THREE.DoubleSide,
+    attenuationColor: new THREE.Color(0xffe3c4),
+    attenuationDistance: 4
+  });
+
+  const glassProfile = [];
+  glassProfile.push(new THREE.Vector2(0.94, -1.15));
+  glassProfile.push(new THREE.Vector2(0.952, -1.12));
+  for (let i = 1; i <= 14; i++) {
+    const t = i / 14;
+    glassProfile.push(new THREE.Vector2(0.952 + 0.058 * t, -1.12 + 2.2 * t));
+  }
+  glassProfile.push(new THREE.Vector2(1.024, 1.11));
+  glassProfile.push(new THREE.Vector2(1.06, 1.15));
+  glassProfile.push(new THREE.Vector2(1.052, 1.185));
+  glassProfile.push(new THREE.Vector2(0.995, 1.185));
+  glassProfile.push(new THREE.Vector2(0.98, 1.148));
+  for (let i = 14; i >= 1; i--) {
+    const t = i / 14;
+    glassProfile.push(new THREE.Vector2(0.928 + 0.052 * t, -1.12 + 2.2 * t));
+  }
+  glassProfile.push(new THREE.Vector2(0.928, -1.1));
+  glassProfile.push(new THREE.Vector2(0.928, -1.15));
+
+  const glass = new THREE.Mesh(new THREE.LatheGeometry(glassProfile, 128), glassMat);
+  flaskGroup.add(glass);
+
+  const glassFloor = new THREE.Mesh(new THREE.CylinderGeometry(0.938, 0.938, 0.035, 64), glassMat);
+  glassFloor.position.y = -1.132;
+  flaskGroup.add(glassFloor);
+
+  // Etched volume marks
+  [0.0, 0.42, 0.86].forEach((h, i) => {
+    const mark = new THREE.Mesh(
+      new THREE.TorusGeometry(0.978 + i * 0.006, 0.0022, 4, 100, Math.PI * 0.32),
+      new THREE.MeshBasicMaterial({ color: 0xffe9cf, transparent: true, opacity: 0.22, depthWrite: false })
+    );
+    mark.rotation.x = Math.PI / 2;
+    mark.rotation.z = Math.PI * 0.6;
+    mark.position.y = -1.02 + h;
+    flaskGroup.add(mark);
+  });
+
+  /* ————— Coffee ————— */
+  const coffeeSideMat = new THREE.MeshStandardMaterial({
+    color: 0x1e0c04,
+    roughness: 0.52,
+    metalness: 0.0,
+    emissive: 0x120501,
+    emissiveIntensity: 0.5,
+    envMapIntensity: 0.22
+  });
+  const coffee = new THREE.Mesh(new THREE.CylinderGeometry(0.905, 0.9, 1.55, 64, 1, true), coffeeSideMat);
+  coffee.position.y = -0.345;
+  flaskGroup.add(coffee);
+
+  const coffeeBottom = new THREE.Mesh(new THREE.CircleGeometry(0.905, 64), coffeeSideMat);
+  coffeeBottom.rotation.x = Math.PI / 2;
+  coffeeBottom.position.y = -1.12;
+  flaskGroup.add(coffeeBottom);
+
+  const accentUniform = { value: sRGBVec('#d9a066') };
+  const accentTarget = { value: sRGBVec('#d9a066') };
+
+  const cremaMat = new THREE.ShaderMaterial({
+    uniforms: {
+      uTime: { value: 0 },
+      uAccent: accentUniform
+    },
+    vertexShader: `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: `
+      precision highp float;
+      varying vec2 vUv;
+      uniform float uTime;
+      uniform vec3 uAccent;
+
+      float hash(vec2 p) {
+        return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+      }
+      float noise(vec2 p) {
+        vec2 i = floor(p);
+        vec2 f = fract(p);
+        vec2 u = f * f * (3.0 - 2.0 * f);
+        return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),
+                   mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
+      }
+      float fbm(vec2 p) {
+        float v = 0.0;
+        float a = 0.5;
+        for (int i = 0; i < 4; i++) {
+          v += a * noise(p);
+          p = p * 2.03 + 13.1;
+          a *= 0.5;
+        }
+        return v;
+      }
+      void main() {
+        vec2 p = vUv - 0.5;
+        float r = length(p) * 2.0;
+        float ang = atan(p.y, p.x);
+        float t = uTime * 0.05;
+        vec2 q = vec2(cos(ang), sin(ang)) * r * 1.6 + vec2(t, -t * 0.7);
+        float n = fbm(q * 2.1 + fbm(q * 3.2 + t));
+        float swirl = sin(ang * 3.0 + r * 7.0 - uTime * 0.22) * 0.5 + 0.5;
+        float crema = smoothstep(0.28, 0.95, n * 0.85 + swirl * 0.3);
+        vec3 deep = vec3(0.065, 0.022, 0.007);
+        vec3 mid  = vec3(0.24, 0.09, 0.026);
+        vec3 foam = mix(vec3(0.70, 0.42, 0.19), uAccent * 0.8, 0.4);
+        vec3 col = mix(deep, mid, crema);
+        col = mix(col, foam, smoothstep(0.62, 1.0, crema) * 0.55);
+        float edge = smoothstep(1.0, 0.7, r);
+        col *= 0.5 + 0.5 * edge;
+        float bub = smoothstep(0.8, 1.0, noise(p * 90.0 + uTime * 0.02));
+        col += vec3(0.16, 0.10, 0.05) * bub * 0.25;
+        gl_FragColor = vec4(col, 1.0);
+      }
+    `
+  });
+  const crema = new THREE.Mesh(new THREE.CircleGeometry(0.905, 96), cremaMat);
+  crema.rotation.x = -Math.PI / 2;
+  crema.position.y = 0.432;
+  flaskGroup.add(crema);
+
+  const meniscus = new THREE.Mesh(
+    new THREE.TorusGeometry(0.903, 0.007, 5, 120),
+    new THREE.MeshStandardMaterial({ color: 0x160a03, roughness: 0.25, metalness: 0.2 })
+  );
+  meniscus.rotation.x = Math.PI / 2;
+  meniscus.position.y = 0.435;
+  flaskGroup.add(meniscus);
+
+  // Base collar
+  const collar = new THREE.Mesh(
+    new THREE.CylinderGeometry(1.005, 1.02, 0.05, 64),
+    new THREE.MeshStandardMaterial({ color: 0x0f0906, metalness: 0.8, roughness: 0.3 })
+  );
+  collar.position.y = -1.185;
+  flaskGroup.add(collar);
+
+  /* ————— Steam ————— */
+  const steamCount = isMobile ? 48 : 72;
+  const steamGeo = new THREE.BufferGeometry();
+  const sPos = new Float32Array(steamCount * 3);
+  const sSeed = new Float32Array(steamCount);
+  const sSpeed = new Float32Array(steamCount);
+  const sSize = new Float32Array(steamCount);
+  for (let i = 0; i < steamCount; i++) {
+    const r = Math.sqrt(Math.random()) * 0.62;
+    const a = Math.random() * Math.PI * 2;
+    sPos[i * 3] = Math.cos(a) * r;
+    sPos[i * 3 + 1] = Math.random() * 0.14;
+    sPos[i * 3 + 2] = Math.sin(a) * r;
+    sSeed[i] = Math.random();
+    sSpeed[i] = 0.055 + Math.random() * 0.075;
+    sSize[i] = 0.45 + Math.random() * 0.9;
+  }
+  steamGeo.setAttribute('position', new THREE.BufferAttribute(sPos, 3));
+  steamGeo.setAttribute('aSeed', new THREE.BufferAttribute(sSeed, 1));
+  steamGeo.setAttribute('aSpeed', new THREE.BufferAttribute(sSpeed, 1));
+  steamGeo.setAttribute('aSize', new THREE.BufferAttribute(sSize, 1));
+
+  const steamMat = new THREE.ShaderMaterial({
+    uniforms: {
+      uTime: { value: 0 },
+      uPixelRatio: { value: DPR },
+      uColor: { value: sRGBVec('#ffd9ae') }
+    },
+    vertexShader: `
+      attribute float aSeed;
+      attribute float aSpeed;
+      attribute float aSize;
+      varying float vAlpha;
+      uniform float uTime;
+      uniform float uPixelRatio;
+      void main() {
+        vec3 p = position;
+        float t = fract(uTime * aSpeed + aSeed);
+        p.y += t * 2.5;
+        p.x += sin(t * 4.0 + aSeed * 25.0) * 0.32 * t;
+        p.z += cos(t * 3.2 + aSeed * 18.0) * 0.24 * t;
+        vAlpha = smoothstep(0.0, 0.14, t) * (1.0 - smoothstep(0.5, 1.0, t));
+        vec4 mv = modelViewMatrix * vec4(p, 1.0);
+        gl_PointSize = (12.0 + t * 70.0) * aSize * uPixelRatio / max(1.0, -mv.z) * 2.7;
+        gl_Position = projectionMatrix * mv;
+      }
+    `,
+    fragmentShader: `
+      precision highp float;
+      varying float vAlpha;
+      uniform vec3 uColor;
+      void main() {
+        vec2 p = gl_PointCoord - 0.5;
+        float d = length(p) * 2.0;
+        float a = smoothstep(1.0, 0.0, d);
+        a = pow(a, 1.7) * vAlpha * 0.24;
+        gl_FragColor = vec4(uColor, a);
+      }
+    `,
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending
+  });
+  const steam = new THREE.Points(steamGeo, steamMat);
+  steam.position.y = 0.5;
+  flaskGroup.add(steam);
+
+  /* ————— Beans ————— */
+  const beanGeo = new THREE.SphereGeometry(0.115, 24, 16);
+  beanGeo.scale(1, 0.66, 0.52);
+  const beanMat = new THREE.MeshStandardMaterial({
+    color: 0x4a2412,
+    roughness: 0.48,
+    metalness: 0.08,
+    envMapIntensity: 1.1
+  });
+  const seamMat = new THREE.MeshStandardMaterial({ color: 0x160905, roughness: 0.6 });
+  const beans = [];
+  const beanCount = isMobile ? 7 : 13;
+  for (let i = 0; i < beanCount; i++) {
+    const bean = new THREE.Group();
+    const body = new THREE.Mesh(beanGeo, beanMat);
+    bean.add(body);
+    const seam = new THREE.Mesh(new THREE.CapsuleGeometry(0.012, 0.15, 3, 6), seamMat);
+    seam.rotation.z = Math.PI / 2;
+    seam.scale.set(1, 0.5, 0.5);
+    seam.position.y = 0.075;
+    bean.add(seam);
+    const s = 0.48 + Math.random() * 0.58;
+    bean.scale.setScalar(s);
+    bean.position.set(0, 0, 0);
+    rig.add(bean);
+    beans.push({
+      mesh: bean,
+      angle: Math.random() * Math.PI * 2,
+      radius: 1.65 + Math.random() * 1.15,
+      height: -0.8 + Math.random() * 1.7,
+      speed: 0.03 + Math.random() * 0.06,
+      bob: 0.4 + Math.random() * 0.9,
+      phase: Math.random() * Math.PI * 2,
+      spin: 0.1 + Math.random() * 0.25
+    });
+  }
+
+  /* ————— Orbit rings + tracer ————— */
+  const ringGroup = new THREE.Group();
+  rig.add(ringGroup);
+  const ringMatA = new THREE.MeshBasicMaterial({ color: 0xd9a066, transparent: true, opacity: 0.34, blending: THREE.AdditiveBlending, depthWrite: false });
+  const ringMatB = new THREE.MeshBasicMaterial({ color: 0xf0c89e, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false });
+
+  const ringA = new THREE.Mesh(new THREE.TorusGeometry(1.52, 0.0038, 6, 220), ringMatA);
+  ringA.rotation.set(Math.PI / 2 * 0.86, 0, 0.22);
+  ringA.position.y = 0.05;
+  ringGroup.add(ringA);
+
+  const ringB = new THREE.Mesh(new THREE.TorusGeometry(1.86, 0.0026, 6, 220), ringMatB);
+  ringB.rotation.set(Math.PI / 2 * 0.72, 0.3, -0.45);
+  ringB.position.y = 0.1;
+  ringGroup.add(ringB);
+
+  const tracer = new THREE.Mesh(
+    new THREE.SphereGeometry(0.028, 12, 12),
+    new THREE.MeshBasicMaterial({ color: 0xffd5a0, blending: THREE.AdditiveBlending, transparent: true })
+  );
+  ringGroup.add(tracer);
+
+  /* ————— Halo sprites ————— */
+  const haloTex = radialTexture([[0, 'rgba(255,196,132,.9)'], [0.32, 'rgba(255,145,70,.34)'], [1, 'rgba(255,110,40,0)']], 512);
+  const haloMat = new THREE.SpriteMaterial({
+    map: haloTex,
+    color: 0xd9a066,
+    transparent: true,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    opacity: 0.34
+  });
+  const halo = new THREE.Sprite(haloMat);
+  halo.scale.set(6.8, 6.8, 1);
+  scene.add(halo);
+
+  const coreMat = haloMat.clone();
+  coreMat.opacity = 0.26;
+  const haloCore = new THREE.Sprite(coreMat);
+  haloCore.scale.set(2.9, 2.9, 1);
+  scene.add(haloCore);
+
+  /* ————— Dust ————— */
+  const dustCount = isMobile ? 90 : 190;
+  const dustGeo = new THREE.BufferGeometry();
+  const dPos = new Float32Array(dustCount * 3);
+  const dSize = new Float32Array(dustCount);
+  const dSpeed = new Float32Array(dustCount);
+  const dSeed = new Float32Array(dustCount);
+  for (let i = 0; i < dustCount; i++) {
+    dPos[i * 3] = (Math.random() - 0.5) * 13;
+    dPos[i * 3 + 1] = Math.random() * 9 - 2.5;
+    dPos[i * 3 + 2] = (Math.random() - 0.5) * 9 - 1;
+    dSize[i] = 0.4 + Math.random() * 1.1;
+    dSpeed[i] = 0.05 + Math.random() * 0.16;
+    dSeed[i] = Math.random();
+  }
+  dustGeo.setAttribute('position', new THREE.BufferAttribute(dPos, 3));
+  dustGeo.setAttribute('aSize', new THREE.BufferAttribute(dSize, 1));
+  dustGeo.setAttribute('aSpeed', new THREE.BufferAttribute(dSpeed, 1));
+  dustGeo.setAttribute('aSeed', new THREE.BufferAttribute(dSeed, 1));
+
+  const dustMat = new THREE.ShaderMaterial({
+    uniforms: {
+      uTime: { value: 0 },
+      uPixelRatio: { value: DPR },
+      uColor: { value: sRGBVec('#ffcf98') }
+    },
+    vertexShader: `
+      attribute float aSize;
+      attribute float aSpeed;
+      attribute float aSeed;
+      varying float vAlpha;
+      uniform float uTime;
+      uniform float uPixelRatio;
+      void main() {
+        vec3 p = position;
+        p.y = mod(p.y + uTime * aSpeed + 2.5, 9.0) - 2.5;
+        p.x += sin(uTime * 0.12 + aSeed * 30.0) * 0.35;
+        p.z += cos(uTime * 0.1 + aSeed * 20.0) * 0.3;
+        vec4 mv = modelViewMatrix * vec4(p, 1.0);
+        vAlpha = (0.2 + 0.8 * (0.5 + 0.5 * sin(uTime * 0.5 + aSeed * 30.0)));
+        vAlpha *= smoothstep(-2.5, -1.0, p.y) * (1.0 - smoothstep(5.0, 6.5, p.y));
+        gl_PointSize = aSize * uPixelRatio * 42.0 / max(1.0, -mv.z);
+        gl_Position = projectionMatrix * mv;
+      }
+    `,
+    fragmentShader: `
+      precision highp float;
+      varying float vAlpha;
+      uniform vec3 uColor;
+      void main() {
+        float d = length(gl_PointCoord - 0.5) * 2.0;
+        float a = smoothstep(1.0, 0.0, d) * vAlpha * 0.4;
+        gl_FragColor = vec4(uColor, a);
+      }
+    `,
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending
+  });
+  const dust = new THREE.Points(dustGeo, dustMat);
+  scene.add(dust);
+
+  /* ————— Choreography ————— */
+  const desktopKF = [
+    { p: 0.0, x: 2.3, y: 0.02, z: 0.0, s: 0.96, ry: -0.32, rx: 0.03, cz: 9.7 },
+    { p: 0.08, x: 1.7, y: 0.02, z: -0.3, s: 0.94, ry: -0.1, rx: 0.02, cz: 9.5 },
+    { p: 0.15, x: -2.2, y: 0.02, z: -0.2, s: 0.88, ry: 0.45, rx: 0.02, cz: 9.2 },
+    { p: 0.24, x: -2.3, y: 0.08, z: -0.4, s: 0.86, ry: 0.75, rx: 0.02, cz: 9.0 },
+    { p: 0.32, x: 2.65, y: 0.18, z: -1.5, s: 0.8, ry: 1.55, rx: 0.0, cz: 8.7 },
+    { p: 0.45, x: 2.9, y: 0.3, z: -2.2, s: 0.72, ry: 2.25, rx: -0.02, cz: 8.5 },
+    { p: 0.55, x: -4.6, y: -0.1, z: -2.8, s: 0.66, ry: 3.0, rx: 0.0, cz: 8.6 },
+    { p: 0.68, x: -4.8, y: 0.0, z: -2.8, s: 0.62, ry: 3.45, rx: 0.0, cz: 8.7 },
+    { p: 0.78, x: 0.2, y: 0.2, z: -3.4, s: 0.58, ry: 3.8, rx: 0.0, cz: 9.0 },
+    { p: 0.88, x: 0.0, y: -1.0, z: -3.5, s: 0.56, ry: 4.1, rx: 0.0, cz: 9.2 },
+    { p: 1.0, x: 0.0, y: -1.7, z: -3.6, s: 0.54, ry: 4.3, rx: 0.0, cz: 9.3 }
+  ];
+  const mobileKF = [
+    { p: 0.0, x: 0.08, y: 0.02, z: -0.2, s: 0.8, ry: -0.35, rx: 0.03, cz: 12.2 },
+    { p: 0.12, x: -1.7, y: 0.8, z: -1.2, s: 0.6, ry: 0.3, rx: 0.02, cz: 11.8 },
+    { p: 0.24, x: -2.05, y: 1.05, z: -1.4, s: 0.56, ry: 0.9, rx: 0.0, cz: 11.8 },
+    { p: 0.3, x: 2.15, y: 1.0, z: -1.4, s: 0.52, ry: 1.35, rx: 0.0, cz: 11.8 },
+    { p: 0.45, x: 1.95, y: 0.7, z: -1.6, s: 0.5, ry: 2.0, rx: 0.0, cz: 11.9 },
+    { p: 0.55, x: 2.25, y: 1.1, z: -1.9, s: 0.5, ry: 2.5, rx: 0.0, cz: 12.0 },
+    { p: 0.68, x: 1.95, y: 1.3, z: -2.2, s: 0.48, ry: 3.0, rx: 0.0, cz: 12.0 },
+    { p: 0.78, x: 2.2, y: 0.9, z: -2.6, s: 0.48, ry: 3.4, rx: 0.0, cz: 12.2 },
+    { p: 0.85, x: 0.2, y: -0.6, z: -2.8, s: 0.48, ry: 3.7, rx: 0.0, cz: 12.2 },
+    { p: 1.0, x: 0.0, y: -2.9, z: -3.4, s: 0.48, ry: 4.3, rx: 0.0, cz: 12.4 }
+  ];
+  let keyframes = isMobile ? mobileKF : desktopKF;
+
+  function sampleKF(list, p) {
+    if (p <= list[0].p) return list[0];
+    if (p >= list[list.length - 1].p) return list[list.length - 1];
+    for (let i = 0; i < list.length - 1; i++) {
+      const a = list[i];
+      const b = list[i + 1];
+      if (p >= a.p && p <= b.p) {
+        let t = (p - a.p) / (b.p - a.p);
+        t = t * t * (3 - 2 * t);
+        return {
+          x: THREE.MathUtils.lerp(a.x, b.x, t),
+          y: THREE.MathUtils.lerp(a.y, b.y, t),
+          z: THREE.MathUtils.lerp(a.z, b.z, t),
+          s: THREE.MathUtils.lerp(a.s, b.s, t),
+          ry: THREE.MathUtils.lerp(a.ry, b.ry, t),
+          rx: THREE.MathUtils.lerp(a.rx, b.rx, t),
+          cz: THREE.MathUtils.lerp(a.cz, b.cz, t)
+        };
+      }
+    }
+    return list[list.length - 1];
+  }
+
+  /* ————— Interaction state ————— */
+  const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
+  window.addEventListener('pointermove', (e) => {
+    pointer.tx = (e.clientX / window.innerWidth) * 2 - 1;
+    pointer.ty = (e.clientY / window.innerHeight) * 2 - 1;
+  }, { passive: true });
+
+  let scrollP = 0;
+  let scrollSmooth = 0;
+  let maxScroll = 1;
+
+  function measureScroll() {
+    maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+  }
+  function onScroll() {
+    scrollP = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+  }
+  measureScroll();
+  window.addEventListener('resize', measureScroll);
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('load', () => {
+    measureScroll();
+    onScroll();
+  });
+  setTimeout(() => { measureScroll(); onScroll(); }, 1800);
+
+  const accentColor = new THREE.Color('#d9a066');
+  window.__brewLabSetAccent = function (hex) {
+    accentColor.set(hex);
+    accentTarget.value.copy(sRGBVec(hex));
+  };
+
+  /* ————— Resize ————— */
+  function resize() {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    isMobile = w < 820 || (w <= 1024 && h > w);
+    keyframes = isMobile ? mobileKF : desktopKF;
+    camera.aspect = w / h;
+    camera.fov = isMobile ? 38 : 30;
+    camera.updateProjectionMatrix();
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.35 : 1.75));
+    renderer.setSize(w, h);
+    steamMat.uniforms.uPixelRatio.value = Math.min(window.devicePixelRatio || 1, 2);
+    dustMat.uniforms.uPixelRatio.value = Math.min(window.devicePixelRatio || 1, 2);
+    measureScroll();
+  }
+  window.addEventListener('resize', resize);
+
+  /* ————— Render loop ————— */
+  const clock = new THREE.Clock();
+  let elapsed = 0;
+  let sceneFrameId = 0;
+  let lastSceneFrame = 0;
+  const sceneFrameInterval = 1000 / 30;
+
+  function animate(now) {
+    if (document.hidden) return;
+    sceneFrameId = requestAnimationFrame(animate);
+    if (now - lastSceneFrame < sceneFrameInterval) return;
+    lastSceneFrame = now;
+    const dt = Math.min(clock.getDelta(), 0.05);
+    elapsed += reduceMotion ? dt * 0.15 : dt;
+    const t = elapsed;
+
+    // Smooth scroll + pointer
+    scrollSmooth += (scrollP - scrollSmooth) * (1 - Math.exp(-dt * 3.2));
+    pointer.x += (pointer.tx - pointer.x) * (1 - Math.exp(-dt * 3.0));
+    pointer.y += (pointer.ty - pointer.y) * (1 - Math.exp(-dt * 3.0));
+
+    const kf = sampleKF(keyframes, scrollSmooth);
+
+    // Rig motion
+    const parallaxX = reduceMotion ? 0 : pointer.x;
+    const parallaxY = reduceMotion ? 0 : pointer.y;
+    const bob = reduceMotion ? 0 : Math.sin(t * 0.72) * 0.045;
+
+    rig.position.x += (kf.x + parallaxX * 0.16 - rig.position.x) * Math.min(1, dt * 4.2);
+    rig.position.y += (kf.y + parallaxY * -0.08 - rig.position.y) * Math.min(1, dt * 4.2);
+    rig.position.z += (kf.z - rig.position.z) * Math.min(1, dt * 4.2);
+    const sc = kf.s;
+    rig.scale.x += (sc - rig.scale.x) * Math.min(1, dt * 4.2);
+    rig.scale.y = rig.scale.z = rig.scale.x;
+    rig.rotation.y += ((kf.ry + parallaxX * 0.14) - rig.rotation.y) * Math.min(1, dt * 3.6);
+    rig.rotation.x += ((kf.rx + parallaxY * 0.07) - rig.rotation.x) * Math.min(1, dt * 3.6);
+
+    flaskGroup.position.y = bob;
+    flaskGroup.rotation.z = reduceMotion ? 0 : Math.sin(t * 0.5) * 0.008;
+
+    // Camera
+    camera.position.z += (kf.cz - camera.position.z) * Math.min(1, dt * 3.4);
+    camera.position.x += (parallaxX * 0.26 - camera.position.x) * Math.min(1, dt * 3.0);
+    camera.position.y += ((2.15 + parallaxY * -0.14) - camera.position.y) * Math.min(1, dt * 3.0);
+    camera.lookAt(0, 0.18, 0);
+
+    // Halo follows the rig, but never rotates with it
+    halo.position.set(rig.position.x * 0.94, rig.position.y + 0.12, rig.position.z - 2.6);
+    haloCore.position.set(rig.position.x * 0.94, rig.position.y + 0.12, rig.position.z - 2.5);
+    const haloScale = 6.6 * kf.s;
+    halo.scale.set(haloScale, haloScale, 1);
+    haloCore.scale.set(2.9 * kf.s, 2.9 * kf.s, 1);
+    haloMat.color.lerp(accentColor, 0.04);
+    coreMat.color.lerp(accentColor, 0.04);
+
+    // Coffee surface
+    cremaMat.uniforms.uTime.value = t;
+    accentUniform.value.lerp(accentTarget.value, 0.05);
+    steamMat.uniforms.uTime.value = t;
+    dustMat.uniforms.uTime.value = t;
+
+    // Beans
+    beans.forEach((b, i) => {
+      const a = b.angle + t * b.speed;
+      b.mesh.position.set(
+        Math.cos(a) * b.radius,
+        b.height + Math.sin(t * b.bob + b.phase) * 0.12,
+        Math.sin(a) * b.radius * 0.62
+      );
+      b.mesh.rotation.x = t * b.spin + b.phase;
+      b.mesh.rotation.y = t * b.spin * 0.8 + i;
+      b.mesh.rotation.z = Math.sin(t * 0.3 + i) * 0.25;
+    });
+
+    // Rings + tracer
+    ringA.rotation.z = 0.22 + t * 0.045;
+    ringB.rotation.z = -0.45 - t * 0.03;
+    const ta = t * 0.42;
+    tracer.position.set(Math.cos(ta) * 1.52, 0.05 + Math.sin(ta * 1.7) * 0.42, Math.sin(ta) * 1.52);
+    const tracerScale = 0.7 + Math.sin(t * 2.0) * 0.25;
+    tracer.scale.setScalar(tracerScale);
+
+    // Pedestal pulse
+    pedestalRim.material.opacity = 0.4 + Math.sin(t * 0.9) * 0.15;
+
+    // Steam drifts up from the cup
+    steam.rotation.y = t * 0.02;
+
+    dust.rotation.y = t * 0.006;
+
+    renderer.render(scene, camera);
+  }
+
+  document.body.classList.add('webgl-ready');
+  if (reduceMotion) {
+    // Respect reduced-motion preferences: render one still frame.
+    renderer.render(scene, camera);
+  } else {
+    sceneFrameId = requestAnimationFrame(animate);
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) {
+        cancelAnimationFrame(sceneFrameId);
+      } else {
+        clock.getDelta(); // reset the clock after the tab has been inactive
+        lastSceneFrame = 0;
+        sceneFrameId = requestAnimationFrame(animate);
+      }
+    });
+  }
+})();
+</script>
+
+</body>
+</html>
