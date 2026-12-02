@@ -1,5 +1,7 @@
 # Brew Lab — Coffee, Engineered
 
+View Live Website - https://manish19mk.github.io/brew-lab/
+
 A responsive single-page specialty coffee website template with a centralized customer configuration file.
 
 ## Package files
